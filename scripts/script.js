@@ -31,7 +31,12 @@ const replayBtn = document.querySelector("#replay-btn");
 const forwardBtn = document.querySelector("#forward-btn");
 const durationOrFinishAt = document.querySelector("#duration-or-finish-at");
 
+const seekPreview = document.querySelector("#seek-preview");
+const previewVideo = document.querySelector("#preview-video");
+const previewTime = document.querySelector("#preview-time");
+
 let currentTrackUrl = null;
+let previewTarget = 0;
 
 // SUBTITLE & FILE HELPER FUNCTIONS
 function isVideoFile(file) {
@@ -324,6 +329,8 @@ async function manageFileHandle(fileHandle) {
   // previous video's state is restored instead of the new one's
   localStorageKey = `${LOCAL_STORAGE_NAMESPACE}${await computeFileSignature(file)}`;
   video.src = URL.createObjectURL(file);
+  seekPreview.hidden = true;
+  previewVideo.src = video.src;
 
   // Update the media session on first play
   video.addEventListener(
@@ -453,6 +460,51 @@ progressBar.addEventListener("input", () => {
   updateProgressBarVisually();
   updateTimeIndicator();
 });
+
+// Preview the frame under the pointer while hovering over the progress bar
+progressBar.addEventListener("pointermove", showSeekPreview);
+progressBar.addEventListener("pointerleave", hideSeekPreview);
+progressBar.addEventListener("pointercancel", hideSeekPreview);
+previewVideo.addEventListener("loadedmetadata", seekPreviewVideo);
+previewVideo.addEventListener("seeked", seekPreviewVideo);
+
+function showSeekPreview(e) {
+  if (!Number.isFinite(video.duration)) return;
+
+  const rect = progressBar.getBoundingClientRect();
+  // The center of the thumb never reaches the very edges of the bar
+  const thumbSize = Number.parseFloat(
+    getComputedStyle(document.documentElement).fontSize,
+  );
+  const x = e.clientX - rect.left;
+  const ratio = clamp(0, (x - thumbSize / 2) / (rect.width - thumbSize), 1);
+
+  previewTarget = ratio * video.duration;
+  previewTime.textContent = secondsToTime(previewTarget);
+  seekPreview.hidden = false;
+
+  // Keep the preview inside the window
+  const half = seekPreview.offsetWidth / 2;
+  seekPreview.style.left = `${clamp(half, x, rect.width - half)}px`;
+
+  seekPreviewVideo();
+}
+
+function hideSeekPreview() {
+  seekPreview.hidden = true;
+}
+
+function seekPreviewVideo() {
+  // One seek at a time, otherwise fast pointer moves keep cancelling each other
+  if (
+    previewVideo.seeking ||
+    previewVideo.readyState < HTMLMediaElement.HAVE_METADATA ||
+    Math.abs(previewVideo.currentTime - previewTarget) < 0.5
+  ) {
+    return;
+  }
+  previewVideo.currentTime = previewTarget;
+}
 
 function updateProgressBarValue() {
   progressBar.valueAsNumber = (video.currentTime * 100) / video.duration;

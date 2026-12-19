@@ -93,7 +93,7 @@ body {
   /* This can be seen when a file is hovering over a video */
   background-image: radial-gradient(var(--surface4), var(--surface3));
 
-  video {
+  > video {
     flex: 1;
     min-block-size: 0;
     background-color: var(--surface2);
@@ -101,7 +101,7 @@ body {
     transition-property: scale, border-radius, border;
   }
 
-  &[data-file-hover] video {
+  &[data-file-hover] > video {
     scale: 0.75;
     border-radius: 1rem;
     border: medium solid var(--surface4);
@@ -180,6 +180,33 @@ body {
       box-shadow: 0 0 0 0.5em
         hsl(var(--surface-shadow) / calc(var(--shadow-strength) + 15%));
     }
+  }
+}
+
+#controls #seek-preview {
+  position: absolute;
+  inset-block-end: calc(100% + 0.75rem);
+  translate: -50% 0;
+  block-size: auto;
+  padding: 0.25rem;
+  text-align: center;
+  background-color: var(--surface2);
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0.5em
+    hsl(var(--surface-shadow) / calc(var(--shadow-strength) + 15%));
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+
+  video {
+    display: block;
+    inline-size: min(13rem, 40vi);
+    max-block-size: 13rem;
+    margin-block-end: 0.25rem;
+    border-radius: 0.25rem;
+    background-color: black;
   }
 }
 
