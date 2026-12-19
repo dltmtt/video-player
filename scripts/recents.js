@@ -154,4 +154,15 @@ video.addEventListener("loadeddata", () => {
   }
 });
 video.addEventListener("ended", saveRecent);
-if (RECENTS_SUPPORTED) renderRecents();
+// Show the start screen once its layout is final, or after a moment if reading
+// the list takes too long or fails
+function showStartScreen() {
+  delete document.querySelector("#drag-panel").dataset.loading;
+}
+
+if (RECENTS_SUPPORTED) {
+  setTimeout(showStartScreen, 500);
+  renderRecents().finally(showStartScreen);
+} else {
+  showStartScreen();
+}
