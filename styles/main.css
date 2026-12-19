@@ -234,6 +234,10 @@ body {
       visibility: hidden;
     }
 
+    /* Keep the subtitles above the controls lying over the video */
+    &:not([data-pinned], [data-idle]) #video::-webkit-media-text-track-container {
+      translate: 0 calc(-1 * var(--controls-height) - 1.5rem);
+    }
   }
 }
 
@@ -512,6 +516,12 @@ body {
 #subtitles-btn[data-active="true"] {
   color: var(--text1);
   font-variation-settings: "FILL" 1;
+}
+
+/* Away from the video bar. Not available in Firefox */
+#video::-webkit-media-text-track-container {
+  translate: 0 -1.5rem;
+  transition: translate var(--duration);
 }
 
 video::cue {
