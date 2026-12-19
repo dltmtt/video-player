@@ -7,6 +7,7 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Continue watching from where you left off[^1]
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - Global Media Controls integration
+- Double-tap the left or right side of the video to skip 10 seconds on touch screens
 - Register as a handler for video files
 
 [^1]: The video state is saved in the browser's local storage. If you clear your browser's data, the state will be lost. Saved state will be deleted upon video completion or for videos last played more than 30 days before.

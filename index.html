@@ -31,7 +31,15 @@
   <div id="drop-overlay" hidden></div>
 
   <div class="droppable" id="player" hidden>
-    <video id="video"></video>
+    <div id="screen">
+      <video id="video"></video>
+      <div
+        id="action-feedback"
+        class="material-symbols-rounded"
+        aria-hidden="true"
+        hidden
+      ></div>
+    </div>
 
     <div id="controls" aria-controls="video">
       <input

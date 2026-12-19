@@ -93,18 +93,44 @@ body {
   /* This can be seen when a file is hovering over a video */
   background-image: radial-gradient(var(--surface4), var(--surface3));
 
-  > video {
+  #screen {
+    position: relative;
     flex: 1;
     min-block-size: 0;
+  }
+
+  #video {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
     background-color: var(--surface2);
     transition-duration: var(--duration);
     transition-property: scale, border-radius, border;
+    /* Don't zoom the page on double tap */
+    touch-action: manipulation;
   }
 
-  &[data-file-hover] > video {
+  &[data-file-hover] #video {
     scale: 0.75;
     border-radius: 1rem;
     border: medium solid var(--surface4);
+  }
+}
+
+#action-feedback {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: -50% -50%;
+  padding: 1rem;
+  font-size: 3rem;
+  font-variation-settings: "FILL" 1;
+  color: white;
+  background-color: rgb(0 0 0 / 50%);
+  border-radius: 50%;
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
   }
 }
 

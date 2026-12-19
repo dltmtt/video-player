@@ -4,6 +4,8 @@ const preferences = {
   volumeStep: 0.05,
   volumeFeedbackDuration: 1000,
   progressSaveInterval: 5000,
+  doubleTapDelay: 300,
+  actionFeedbackDuration: 500,
 };
 
 // SERVICE WORKER
@@ -19,6 +21,7 @@ const droppableElements = document.querySelectorAll(".droppable");
 const message = document.querySelector("#message");
 const fileName = document.querySelector("#file-name");
 const video = document.querySelector("video");
+const actionFeedback = document.querySelector("#action-feedback");
 
 const filePicker = document.querySelector("#file-picker");
 const videoPicker = document.querySelector("#video-picker");
@@ -50,6 +53,11 @@ let currentTrackUrl = null;
 let previewTarget = 0;
 let volumeFeedbackTimeout;
 let lastProgressSave = 0;
+let lastPointerType;
+let lastTap = { zone: null, time: 0 };
+let singleTapTimeout;
+let clickFeedbackTimeout;
+let actionFeedbackAnimation;
 
 // SUBTITLE & FILE HELPER FUNCTIONS
 function isVideoFile(file) {
@@ -418,7 +426,16 @@ document.addEventListener("DOMContentLoaded", () => {
 // CONTROL PLAYBACK
 // Play/pause
 playBtn.onclick = togglePlay;
-video.onclick = togglePlay;
+video.addEventListener("pointerdown", (e) => {
+  lastPointerType = e.pointerType;
+});
+video.onclick = (e) => {
+  if (lastPointerType === "touch") {
+    handleTap(e);
+  } else {
+    handleClick(e);
+  }
+};
 video.onpause = () => {
   playBtn.textContent = "play_arrow";
 };
@@ -432,9 +449,91 @@ document.onfullscreenchange = () => {
   fullscreenBtn.textContent = document.fullscreenElement
     ? "fullscreen_exit"
     : "fullscreen";
+  // Here rather than in toggleFullScreen, to also catch exiting with Esc
+  showFeedback(document.fullscreenElement ? "fullscreen" : "fullscreen_exit");
 };
 
-video.addEventListener("dblclick", toggleFullScreen);
+video.addEventListener("dblclick", () => {
+  // Taps are handled by handleTap: browsers don't reliably fire this for them
+  if (lastPointerType !== "touch") toggleFullScreen();
+});
+
+function handleClick(e) {
+  togglePlayback();
+  clearTimeout(clickFeedbackTimeout);
+
+  // Only show the icon once it's clear this isn't a double click, which undoes
+  // the first toggle and goes fullscreen instead
+  if (e.detail === 1) {
+    clickFeedbackTimeout = setTimeout(
+      showPlaybackFeedback,
+      preferences.doubleTapDelay,
+    );
+  }
+}
+
+// Which third of the video was tapped
+function tapZone(e) {
+  const rect = video.getBoundingClientRect();
+  const position = (e.clientX - rect.left) / rect.width;
+  if (position < 1 / 3) return "left";
+  if (position > 2 / 3) return "right";
+  return "middle";
+}
+
+function handleTap(e) {
+  const zone = tapZone(e);
+  const isRepeated =
+    zone === lastTap.zone &&
+    e.timeStamp - lastTap.time < preferences.doubleTapDelay;
+  lastTap = { zone, time: e.timeStamp };
+
+  clearTimeout(singleTapTimeout);
+  clearTimeout(clickFeedbackTimeout);
+
+  if (zone === "middle") {
+    togglePlayback();
+    if (isRepeated) {
+      // The second toggle restored the playback state
+      lastTap.zone = null;
+      toggleFullScreen();
+    } else {
+      clickFeedbackTimeout = setTimeout(
+        showPlaybackFeedback,
+        preferences.doubleTapDelay,
+      );
+    }
+  } else if (!isRepeated) {
+    // Wait to see whether this is the first half of a double tap
+    singleTapTimeout = setTimeout(togglePlay, preferences.doubleTapDelay);
+  } else if (zone === "left") {
+    // Every further quick tap on the same side skips again
+    replay();
+  } else {
+    forward();
+  }
+}
+
+// Flash an icon over the video to confirm an action
+function showFeedback(icon, horizontalPosition = 1 / 2) {
+  actionFeedback.textContent = icon;
+  actionFeedback.style.left = `${horizontalPosition * 100}%`;
+  actionFeedback.hidden = false;
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  actionFeedbackAnimation?.cancel();
+  actionFeedbackAnimation = actionFeedback.animate(
+    [
+      { opacity: 1, scale: reduceMotion ? 1 : 0.8 },
+      { opacity: 0, scale: reduceMotion ? 1 : 1.5 },
+    ],
+    { duration: preferences.actionFeedbackDuration, easing: "ease-out" },
+  );
+  actionFeedbackAnimation.onfinish = () => {
+    actionFeedback.hidden = true;
+  };
+}
 
 // Speed
 video.onratechange = () => {
@@ -770,12 +869,21 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-function togglePlay() {
+function togglePlayback() {
   if (video.paused) {
     video.play();
   } else {
     video.pause();
   }
+}
+
+function showPlaybackFeedback() {
+  showFeedback(video.paused ? "pause" : "play_arrow");
+}
+
+function togglePlay() {
+  togglePlayback();
+  showPlaybackFeedback();
 }
 
 function clamp(min, value, max) {
@@ -784,6 +892,7 @@ function clamp(min, value, max) {
 
 function replay() {
   video.currentTime = Math.max(video.currentTime - preferences.timeSkip, 0);
+  showFeedback("replay_10", 1 / 6);
 }
 
 function forward() {
@@ -791,6 +900,7 @@ function forward() {
     video.currentTime + preferences.timeSkip,
     video.duration,
   );
+  showFeedback("forward_10", 5 / 6);
 }
 
 function togglePictureInPicture() {
@@ -804,8 +914,11 @@ function togglePictureInPicture() {
 function toggleFullScreen() {
   if (document.fullscreenElement) {
     document.exitFullscreen();
-  } else {
+  } else if (player.requestFullscreen) {
     player.requestFullscreen();
+  } else {
+    // iPhones can only show the video itself fullscreen, with their own controls
+    video.webkitEnterFullscreen?.();
   }
 }
 
