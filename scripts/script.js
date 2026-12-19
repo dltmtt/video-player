@@ -981,7 +981,10 @@ async function computeFileSignature(
   );
   combined.set(new Uint8Array(chunksData[0]), 0);
   combined.set(new Uint8Array(chunksData[1]), chunksData[0].byteLength);
-  combined.set(sizeBuffer, chunksData[0].byteLength + chunksData[1].byteLength);
+  combined.set(
+    new Uint8Array(sizeBuffer),
+    chunksData[0].byteLength + chunksData[1].byteLength,
+  );
 
   // Hash the combined buffer
   const hash = await crypto.subtle.digest(algorithm, combined);
