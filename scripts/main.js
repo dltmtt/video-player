@@ -1,0 +1,18 @@
+// Entry point: each module wires up its own part of the page when imported
+import "./controls.js";
+import "./files.js";
+import "./gestures.js";
+import "./keyboard.js";
+import "./playback.js";
+import "./progress.js";
+import "./recents.js";
+import "./seek-preview.js";
+import "./subtitles.js";
+import "./timeline.js";
+import "./volume.js";
+
+// SERVICE WORKER
+navigator.serviceWorker.register("service-worker.js");
+
+// The start screen has no icons: load their font now so it gets cached for offline use
+document.fonts.load('1em "Material Symbols Rounded"');

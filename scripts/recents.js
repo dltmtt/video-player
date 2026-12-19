@@ -1,3 +1,8 @@
+import { message, video } from "./dom.js";
+import { manageFileHandle, showLoadingScreen } from "./files.js";
+import { state } from "./state.js";
+import { databaseStore, promisify } from "./storage.js";
+
 // RECENTLY WATCHED
 // Kept in IndexedDB because it can store thumbnails and, in Chromium, file
 // handles, which allow reopening a video without picking it again
@@ -26,15 +31,15 @@ function captureThumbnail() {
   return canvas.toDataURL("image/jpeg", 0.7);
 }
 
-async function saveRecent() {
-  if (!RECENTS_SUPPORTED || !currentVideo?.handle) return;
+export async function saveRecent() {
+  if (!RECENTS_SUPPORTED || !state.currentVideo?.handle) return;
   if (video.readyState < HTMLMediaElement.HAVE_METADATA) return;
 
   // Read everything before the first "await": another video may be loaded next
   const entry = {
-    id: localStorageKey,
-    name: currentVideo.name,
-    handle: currentVideo.handle,
+    id: state.storageKey,
+    name: state.currentVideo.name,
+    handle: state.currentVideo.handle,
     time: video.currentTime,
     duration: video.duration,
     thumbnail: captureThumbnail(),
@@ -134,6 +139,7 @@ video.addEventListener("loadeddata", () => {
   }
 });
 video.addEventListener("ended", saveRecent);
+
 // Show the start screen once its layout is final, or after a moment if reading
 // the list takes too long or fails
 function showStartScreen() {

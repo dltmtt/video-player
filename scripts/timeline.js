@@ -1,0 +1,69 @@
+import {
+  durationOrFinishAt,
+  progressBar,
+  timeIndicator,
+  timeIndicatorToggle,
+  video,
+} from "./dom.js";
+import { millisecondsToTimeOfDay, secondsToTime } from "./utils.js";
+
+// PROGRESS BAR AND TIME
+
+video.addEventListener("timeupdate", () => {
+  if (video.readyState < HTMLMediaElement.HAVE_METADATA) {
+    return;
+  }
+
+  updateTimeline();
+});
+
+// Seek to the point clicked on the progress bar
+progressBar.addEventListener("input", () => {
+  video.currentTime = (progressBar.valueAsNumber * video.duration) / 100;
+
+  // Needed to show the time in real-time when the progress bar is dragged
+  updateProgressBarVisually();
+  updateTimeIndicator();
+});
+
+// progressBar also has tabindex="-1"
+progressBar.onfocus = () => {
+  progressBar.blur();
+};
+
+timeIndicatorToggle.addEventListener("click", toggleTimeIndicator);
+
+export function updateTimeline() {
+  updateProgressBarValue();
+  updateProgressBarVisually();
+  updateTimeIndicator();
+}
+
+function updateProgressBarValue() {
+  progressBar.valueAsNumber = (video.currentTime * 100) / video.duration;
+}
+
+function updateProgressBarVisually() {
+  progressBar.style.setProperty("--progress", `${progressBar.valueAsNumber}%`);
+}
+
+export function updateTimeIndicator() {
+  if (timeIndicatorToggle.dataset.state === "default") {
+    timeIndicator.textContent = secondsToTime(video.currentTime);
+    durationOrFinishAt.textContent = secondsToTime(video.duration);
+  } else {
+    const timeLeft = video.duration - video.currentTime;
+    timeIndicator.textContent = `${secondsToTime(timeLeft)} left`;
+
+    durationOrFinishAt.textContent = `Finish at ${millisecondsToTimeOfDay(Date.now() + (timeLeft * 1000) / video.playbackRate)}`;
+  }
+}
+
+export function toggleTimeIndicator() {
+  if (timeIndicatorToggle.dataset.state === "default") {
+    timeIndicatorToggle.dataset.state = "alternate";
+  } else {
+    timeIndicatorToggle.dataset.state = "default";
+  }
+  updateTimeIndicator();
+}

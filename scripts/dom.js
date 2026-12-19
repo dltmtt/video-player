@@ -1,0 +1,37 @@
+// HTML ELEMENTS
+export const dragPanel = document.querySelector("#drag-panel");
+export const dropOverlay = document.querySelector("#drop-overlay");
+export const droppableElements = document.querySelectorAll(".droppable");
+export const message = document.querySelector("#message");
+export const fileName = document.querySelector("#file-name");
+export const video = document.querySelector("video");
+export const actionFeedback = document.querySelector("#action-feedback");
+
+export const filePicker = document.querySelector("#file-picker");
+export const videoPicker = document.querySelector("#video-picker");
+
+export const player = document.querySelector("#player");
+export const playBtn = document.querySelector("#play-btn");
+export const fullscreenBtn = document.querySelector("#fullscreen-btn");
+export const zoomBtn = document.querySelector("#zoom-btn");
+export const speedControls = document.querySelector("#speed-controls");
+export const controls = document.querySelector("#controls");
+export const videoScreen = document.querySelector("#screen");
+export const pinBtn = document.querySelector("#pin-btn");
+export const volumeControl = document.querySelector("#volume-control");
+export const muteBtn = document.querySelector("#mute-btn");
+export const volumeBar = document.querySelector("#volume-bar");
+export const volumePercentage = document.querySelector("#volume-percentage");
+export const subtitlesBtn = document.querySelector("#subtitles-btn");
+export const subtitlePicker = document.querySelector("#subtitle-picker");
+
+export const progressBar = document.querySelector("#video-bar");
+export const timeIndicatorToggle = document.querySelector("#time-indicator-toggle");
+export const timeIndicator = document.querySelector("#time-indicator");
+export const replayBtn = document.querySelector("#replay-btn");
+export const forwardBtn = document.querySelector("#forward-btn");
+export const durationOrFinishAt = document.querySelector("#duration-or-finish-at");
+
+export const seekPreview = document.querySelector("#seek-preview");
+export const previewVideo = document.querySelector("#preview-video");
+export const previewTime = document.querySelector("#preview-time");

@@ -1,6 +1,6 @@
 // INDEXEDDB
 // For what doesn't fit in localStorage: recent videos and their subtitles
-function promisify(request) {
+export function promisify(request) {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -23,8 +23,7 @@ const databasePromise = (() => {
   });
 })();
 
-// oxlint-disable-next-line no-unused-vars -- used by the other scripts
-async function databaseStore(name, mode = "readonly") {
+export async function databaseStore(name, mode = "readonly") {
   const database = await databasePromise;
   return database.transaction(name, mode).objectStore(name);
 }

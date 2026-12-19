@@ -1,0 +1,63 @@
+import { preferences } from "./config.js";
+import { controls, pinBtn, player, video, videoScreen } from "./dom.js";
+
+// CONTROLS VISIBILITY
+let controlsHideTimeout;
+
+// In fullscreen, the controls hide after a moment without activity (see the CSS)
+for (const event of ["pointermove", "pointerdown", "keydown"]) {
+  document.addEventListener(event, showControls);
+}
+document.addEventListener("fullscreenchange", showControls);
+video.addEventListener("play", showControls);
+video.addEventListener("pause", showControls);
+
+function showControls() {
+  delete player.dataset.idle;
+  clearTimeout(controlsHideTimeout);
+  controlsHideTimeout = setTimeout(hideControls, preferences.controlsHideDelay);
+}
+
+function hideControls() {
+  // Stay while paused, or while the controls are being used
+  if (video.paused || controls.matches(":hover, :has(:focus-visible)")) return;
+  player.dataset.idle = "true";
+}
+
+// Whether the controls stay on screen in fullscreen instead of hiding
+const PIN_STORAGE_KEY = "video-player-pin-controls";
+
+setControlsPinned(localStorage.getItem(PIN_STORAGE_KEY) === "true");
+pinBtn.onclick = toggleControlsPin;
+function toggleControlsPin() {
+  const pinned = !("pinned" in player.dataset);
+  localStorage.setItem(PIN_STORAGE_KEY, pinned);
+
+  // The video makes room for pinned controls: slide instead of jumping
+  const from = getComputedStyle(videoScreen).marginBottom;
+  setControlsPinned(pinned);
+  const to = getComputedStyle(videoScreen).marginBottom;
+
+  const animation = videoScreen.animate([{ marginBottom: from }, { marginBottom: to }], {
+    duration: 250,
+    easing: "ease-in-out",
+  });
+  // Chrome only lays the current subtitle out again when it's shown anew
+  animation.onfinish = refreshSubtitles;
+  showControls();
+}
+
+function refreshSubtitles() {
+  for (const track of video.textTracks) {
+    if (track.mode !== "showing") continue;
+    track.mode = "hidden";
+    requestAnimationFrame(() => {
+      track.mode = "showing";
+    });
+  }
+}
+
+function setControlsPinned(pinned) {
+  player.toggleAttribute("data-pinned", pinned);
+  pinBtn.setAttribute("aria-pressed", pinned);
+}
