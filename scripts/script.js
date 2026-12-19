@@ -1,6 +1,8 @@
 const preferences = {
   speed: 1.8,
   timeSkip: 10,
+  volumeStep: 0.05,
+  volumeFeedbackDuration: 1000,
 };
 
 // SERVICE WORKER
@@ -25,6 +27,10 @@ const playBtn = document.querySelector("#play-btn");
 const fullscreenBtn = document.querySelector("#fullscreen-btn");
 const zoomBtn = document.querySelector("#zoom-btn");
 const speedControls = document.querySelector("#speed-controls");
+const volumeControl = document.querySelector("#volume-control");
+const muteBtn = document.querySelector("#mute-btn");
+const volumeBar = document.querySelector("#volume-bar");
+const volumePercentage = document.querySelector("#volume-percentage");
 const subtitlesBtn = document.querySelector("#subtitles-btn");
 const subtitlePicker = document.querySelector("#subtitle-picker");
 
@@ -41,6 +47,7 @@ const previewTime = document.querySelector("#preview-time");
 
 let currentTrackUrl = null;
 let previewTarget = 0;
+let volumeFeedbackTimeout;
 
 // SUBTITLE & FILE HELPER FUNCTIONS
 function isVideoFile(file) {
@@ -439,6 +446,72 @@ speedControls.onchange = () => {
   video.playbackRate = clamp(0.1, speedControls.value, 16);
 };
 
+// Volume
+// Every "video-player_" entry is the saved state of one video, so use another key
+const VOLUME_STORAGE_KEY = "video-player-volume";
+
+const savedVolume = JSON.parse(localStorage.getItem(VOLUME_STORAGE_KEY));
+if (savedVolume) {
+  video.volume = savedVolume.volume;
+  video.muted = savedVolume.muted;
+}
+updateVolumeControls();
+
+muteBtn.onclick = toggleMute;
+volumeBar.oninput = () => setVolume(volumeBar.valueAsNumber);
+// Keep the arrow keys bound to the shortcuts, like for the progress bar
+volumeBar.onfocus = () => volumeBar.blur();
+
+video.onvolumechange = () => {
+  updateVolumeControls();
+  localStorage.setItem(
+    VOLUME_STORAGE_KEY,
+    JSON.stringify({ volume: video.volume, muted: video.muted }),
+  );
+};
+
+function setVolume(volume) {
+  // Round to avoid floating point drift when stepping
+  video.volume = clamp(0, Math.round(volume * 100) / 100, 1);
+  video.muted = video.volume === 0;
+}
+
+function toggleMute() {
+  if (video.muted || video.volume === 0) {
+    video.muted = false;
+    // Unmuting at zero volume would still be silent
+    if (video.volume === 0) video.volume = 0.5;
+  } else {
+    video.muted = true;
+  }
+}
+
+// Show the slider for a moment, as feedback for keyboard shortcuts
+function showVolumeFeedback() {
+  clearTimeout(volumeFeedbackTimeout);
+  volumeControl.dataset.visible = "true";
+  volumeFeedbackTimeout = setTimeout(() => {
+    delete volumeControl.dataset.visible;
+  }, preferences.volumeFeedbackDuration);
+}
+
+function updateVolumeControls() {
+  const level = video.muted ? 0 : video.volume;
+
+  volumeBar.value = level;
+  volumeBar.style.setProperty("--volume", `${level * 100}%`);
+  volumePercentage.value = Math.round(level * 100);
+
+  if (level === 0) {
+    muteBtn.textContent = "volume_off";
+  } else {
+    muteBtn.textContent = level < 0.5 ? "volume_down" : "volume_up";
+  }
+  const label = level === 0 ? "Unmute" : "Mute";
+  muteBtn.setAttribute("aria-label", label);
+  muteBtn.title = `${label} (M)`;
+}
+
 // Zoom
 zoomBtn.onclick = toggleZoom;
 
@@ -624,14 +697,28 @@ document.addEventListener("keydown", (e) => {
     case "z": // Rewind
     case "Z":
     case "ArrowLeft":
-    case "ArrowDown":
       if (document.activeElement.tagName !== "INPUT") replay();
       break;
     case "x": // Advance
     case "X":
     case "ArrowRight":
-    case "ArrowUp":
       if (document.activeElement.tagName !== "INPUT") forward();
+      break;
+    case "ArrowUp": // Volume up
+    case "ArrowDown": // Volume down
+      // The speed input uses these keys itself
+      if (document.activeElement.tagName === "INPUT") break;
+      e.preventDefault();
+      setVolume(
+        (video.muted ? 0 : video.volume) +
+          (e.key === "ArrowUp" ? 1 : -1) * preferences.volumeStep,
+      );
+      showVolumeFeedback();
+      break;
+    case "m": // Toggle mute
+    case "M":
+      toggleMute();
+      showVolumeFeedback();
       break;
     case "r": // Reset speed
       video.playbackRate = video.defaultPlaybackRate;

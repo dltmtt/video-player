@@ -210,6 +210,79 @@ body {
   }
 }
 
+#volume-control {
+  position: relative;
+
+  > button {
+    block-size: 100%;
+  }
+
+  /* Stays open while the slider is dragged outside of it */
+  &:is(:hover, :active, :has(:focus-visible), [data-visible]) #volume-popup {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+#volume-popup {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 100%;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 2.75rem;
+  padding-block: 0.75rem;
+  background-color: var(--surface2);
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0.5em
+    hsl(var(--surface-shadow) / calc(var(--shadow-strength) + 15%));
+  visibility: hidden;
+  opacity: 0;
+  transition: var(--duration);
+  transition-property: opacity, visibility;
+}
+
+#volume-bar {
+  /* Vertical, with the maximum at the top */
+  writing-mode: vertical-lr;
+  direction: rtl;
+  appearance: none;
+  inline-size: 6rem;
+  /* Same thickness as the video bar */
+  block-size: 0.375rem;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  color: var(--text2);
+  background: linear-gradient(
+    to top,
+    currentcolor var(--volume, 100%),
+    var(--surface3) var(--volume, 100%)
+  );
+  transition: scale 0.15s ease-out;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    background-color: currentcolor;
+    /* No visible dot, but it is still what gets dragged */
+    opacity: 0;
+  }
+
+  /* Widen to 0.625rem. Scaling is smoother than animating the width, which
+     snaps to whole pixels */
+  &:is(:hover, :active) {
+    scale: 1.667 1;
+  }
+}
+
 #time-indicator-toggle {
   white-space: nowrap;
   border-radius: 1.25rem;
