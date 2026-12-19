@@ -111,6 +111,53 @@ function clearSubtitles() {
   updateSubtitlesBtnState();
 }
 
+function showSubtitles(vtt, label, showing) {
+  clearSubtitles();
+  currentTrackUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+
+  const track = document.createElement("track");
+  track.kind = "subtitles";
+  track.label = label;
+  track.srclang = "en";
+  track.src = currentTrackUrl;
+  track.default = showing;
+  video.appendChild(track);
+  track.track.mode = showing ? "showing" : "disabled";
+
+  updateSubtitlesBtnState();
+}
+
+// Stores the subtitles of the current video, or updates what is stored
+async function rememberSubtitles(changes) {
+  if (!video.src) return;
+  const id = localStorageKey;
+  const store = await databaseStore("subtitles", "readwrite");
+  const previous = await promisify(store.get(id));
+  if (!previous && !changes.vtt) return;
+  await promisify(
+    store.put({ ...previous, ...changes, id, lastOpened: Date.now() }),
+  );
+}
+
+async function restoreSubtitles() {
+  const id = localStorageKey;
+  const saved = await promisify((await databaseStore("subtitles")).get(id));
+  // Another video or subtitle file may have been loaded in the meantime
+  if (!saved || id !== localStorageKey || currentTrackUrl) return;
+
+  showSubtitles(saved.vtt, saved.label, saved.showing);
+  await rememberSubtitles({});
+}
+
+async function forgetOldSubtitles() {
+  const store = await databaseStore("subtitles", "readwrite");
+  for (const entry of await promisify(store.getAll())) {
+    if (Date.now() - entry.lastOpened > 30 * 24 * 60 * 60 * 1000) {
+      store.delete(entry.id);
+    }
+  }
+}
+
 async function loadSubtitleFile(file) {
   if (!file) return;
 
@@ -128,30 +175,9 @@ async function loadSubtitleFile(file) {
       vttContent = srtToVtt(text);
     }
 
-    const blob = new Blob([vttContent], { type: "text/vtt" });
-    currentTrackUrl = URL.createObjectURL(blob);
-
-    const track = document.createElement("track");
-    track.kind = "subtitles";
-    track.label = file.name.replace(/\.[^.]+$/, "");
-    track.srclang = "en";
-    track.src = currentTrackUrl;
-    track.default = true;
-
-    video.appendChild(track);
-
-    if (track.track) {
-      track.track.mode = "showing";
-    }
-
-    if (video.textTracks && video.textTracks.length > 0) {
-      for (let i = 0; i < video.textTracks.length; i++) {
-        video.textTracks[i].mode =
-          i === video.textTracks.length - 1 ? "showing" : "disabled";
-      }
-    }
-
-    updateSubtitlesBtnState();
+    const label = file.name.replace(/\.[^.]+$/, "");
+    showSubtitles(vttContent, label, true);
+    await rememberSubtitles({ vtt: vttContent, label, showing: true });
   } catch (err) {
     console.error("Failed to load subtitle file:", err);
   }
@@ -196,6 +222,7 @@ function toggleSubtitles() {
   for (let i = 0; i < tracks.length; i++) {
     tracks[i].mode = anyShowing ? "disabled" : "showing";
   }
+  rememberSubtitles({ showing: !anyShowing });
 
   updateSubtitlesBtnState();
 }
@@ -381,6 +408,7 @@ async function manageFileHandle(fileHandle) {
   };
   seekPreview.hidden = true;
   previewVideo.src = video.src;
+  restoreSubtitles();
 
   // Update the media session on first play
   video.addEventListener(
@@ -859,6 +887,8 @@ for (const key of Object.keys(localStorage)) {
 video.onended = () => {
   localStorage.removeItem(localStorageKey);
 };
+
+forgetOldSubtitles();
 
 // KEYBOARD SHORTCUTS
 document.addEventListener("keydown", (e) => {

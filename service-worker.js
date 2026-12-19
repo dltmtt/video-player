@@ -12,6 +12,7 @@ const staticResourcesToCache = [
   "./styles/reset.css",
   "./styles/colors.css",
   "./styles/main.css",
+  "./scripts/storage.js",
   "./scripts/script.js",
   "./scripts/recents.js",
 ];

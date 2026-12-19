@@ -11,28 +11,8 @@ const THUMBNAIL_WIDTH = 320;
 const recentsSection = document.querySelector("#recents");
 const recentsList = document.querySelector("#recents-list");
 
-function promisify(request) {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-const recentsDatabase = (() => {
-  const request = indexedDB.open("video-player", 1);
-  request.onupgradeneeded = () => {
-    request.result.createObjectStore("recents", { keyPath: "id" });
-  };
-  return promisify(request);
-})();
-
-async function recentsStore(mode) {
-  const database = await recentsDatabase;
-  return database.transaction("recents", mode).objectStore("recents");
-}
-
 async function deleteRecent(id) {
-  await promisify((await recentsStore("readwrite")).delete(id));
+  await promisify((await databaseStore("recents", "readwrite")).delete(id));
 }
 
 function captureThumbnail() {
@@ -61,7 +41,7 @@ async function saveRecent() {
     lastOpened: Date.now(),
   };
 
-  const store = await recentsStore("readwrite");
+  const store = await databaseStore("recents", "readwrite");
   const previous = await promisify(store.get(entry.id));
   entry.thumbnail ??= previous?.thumbnail;
   await promisify(store.put(entry));
@@ -132,7 +112,7 @@ function createRecentItem(entry) {
 }
 
 async function renderRecents() {
-  const entries = await promisify((await recentsStore("readonly")).getAll());
+  const entries = await promisify((await databaseStore("recents")).getAll());
   entries.sort((a, b) => b.lastOpened - a.lastOpened);
 
   const isRecent = (entry, index) =>

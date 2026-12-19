@@ -3,7 +3,7 @@
 This video player is a PWA that allows you to watch local videos in your browser. It supports the following features:
 
 - Light/dark theme (following system preferences)
-- Subtitles & captions support (`.vtt`, `.srt` files via file picker or drag-and-drop)
+- Subtitles & captions support (`.vtt`, `.srt` files via file picker or drag-and-drop), remembered for each video
 - Continue watching from where you left off[^1]
 - Recently watched list on the start screen. to reopen a video in one click (Chromium browsers only)
 - [Keyboard shortcuts](#keyboard-shortcuts)
