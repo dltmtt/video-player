@@ -14,7 +14,7 @@
 }
 
 body {
-  block-size: 100vb;
+  block-size: 100dvb;
   font:
     0.8375rem "JetBrains Mono",
     monospace;
@@ -529,4 +529,120 @@ video::cue {
     1.2rem "JetBrains Mono",
     monospace;
   border-radius: 0.25rem;
+}
+
+/* Narrow windows: two rows, with the information above the buttons */
+@media (width < 42rem) and (pointer: fine) {
+  #player {
+    --controls-height: 7.5rem;
+  }
+
+  #controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+
+    > :is(#time-indicator-toggle, #file-name-container, #speed-controls) {
+      order: -2;
+    }
+
+    /* Line break between the two rows */
+    &::after {
+      content: "";
+      order: -1;
+      flex-basis: 100%;
+    }
+
+    > #time-indicator-toggle {
+      white-space: normal;
+    }
+
+    > #file-name-container {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      overflow: hidden;
+    }
+
+    /* Shrink rather than wrap onto a third row */
+    > :is([id$="-btn"], #volume-control) {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      max-inline-size: 2.75rem;
+      padding-inline: 0;
+      aspect-ratio: auto;
+    }
+
+    #mute-btn {
+      inline-size: 100%;
+      padding-inline: 0;
+      aspect-ratio: auto;
+    }
+  }
+}
+
+/* Very narrow windows: no room for the file name */
+@media (width < 30rem) and (pointer: fine) {
+  #controls {
+    > #file-name-container {
+      display: none;
+    }
+
+    > #time-indicator-toggle {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      /* But no wider than its text, or the pill stretches across the row */
+      max-inline-size: max-content;
+    }
+  }
+}
+
+/* Phones: taps replace most buttons, and a minimal bar lies over the video,
+   hiding during playback */
+@media (pointer: coarse) and ((width < 42rem) or (height < 30rem)) {
+  #player {
+    #screen {
+      /* There is no pinning here, even if chosen on a larger screen */
+      margin-block-end: 0 !important;
+    }
+
+    #controls {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      gap: 0.25rem;
+      transition: var(--duration);
+      transition-property: opacity, visibility;
+    }
+
+    &[data-idle] #controls {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    &:not([data-idle]) #video::-webkit-media-text-track-container {
+      translate: 0 calc(-1 * var(--controls-height) - 1.5rem);
+    }
+
+    /* Done by tapping the video, or by the hardware buttons. The mute button
+       only shows up to undo a mute */
+    :is(#play-btn, #replay-btn, #forward-btn, #zoom-btn, #pin-btn),
+    #file-name-container,
+    #volume-control:has([aria-label="Mute"]) {
+      display: none !important;
+    }
+
+    #time-indicator-toggle {
+      flex: 1 1 0;
+      min-inline-size: 0;
+      /* But no wider than its text, or the pill stretches across the row */
+      max-inline-size: max-content;
+      text-align: start;
+    }
+
+    /* Only the time left fits */
+    #time-indicator-toggle[data-state="alternate"] #duration-or-finish-at {
+      display: none;
+    }
+  }
 }
