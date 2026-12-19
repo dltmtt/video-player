@@ -3,6 +3,7 @@ const preferences = {
   timeSkip: 10,
   volumeStep: 0.05,
   volumeFeedbackDuration: 1000,
+  progressSaveInterval: 5000,
 };
 
 // SERVICE WORKER
@@ -48,6 +49,7 @@ const previewTime = document.querySelector("#preview-time");
 let currentTrackUrl = null;
 let previewTarget = 0;
 let volumeFeedbackTimeout;
+let lastProgressSave = 0;
 
 // SUBTITLE & FILE HELPER FUNCTIONS
 function isVideoFile(file) {
@@ -346,7 +348,7 @@ async function manageFileHandle(fileHandle) {
   fileName.textContent = file.name.replace(/\.[^.]+$/, "");
 
   if (video.src) {
-    updateLocalStorage();
+    saveProgress();
     URL.revokeObjectURL(video.src);
     clearSubtitles();
   }
@@ -648,12 +650,31 @@ video.addEventListener("emptied", () => {
   playBtn.textContent = "play_arrow";
 });
 
-// Save time in local storage when the window is closed/refreshed
-window.onbeforeunload = () => {
-  if (video.src && !video.ended) {
-    updateLocalStorage();
+// Save the progress whenever the page might go away. "beforeunload" isn't enough:
+// mobile browsers often discard a page without firing it
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveProgress();
+});
+window.addEventListener("pagehide", saveProgress);
+video.addEventListener("pause", saveProgress);
+
+// Also save regularly during playback, in case the browser crashes
+video.addEventListener("timeupdate", () => {
+  if (
+    !video.paused &&
+    Date.now() - lastProgressSave >= preferences.progressSaveInterval
+  ) {
+    saveProgress();
   }
-};
+});
+
+function saveProgress() {
+  // Without metadata the current time is 0, which would overwrite the saved one
+  if (video.ended || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
+
+  updateLocalStorage();
+  lastProgressSave = Date.now();
+}
 
 // CLEANUP
 for (const key of Object.keys(localStorage)) {
