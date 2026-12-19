@@ -175,6 +175,9 @@ body {
 }
 
 #player {
+  /* A row of controls and its padding */
+  --controls-height: 4.25rem;
+
   display: flex;
   flex-direction: column;
 
@@ -203,6 +206,35 @@ body {
     border-radius: 1rem;
     border: medium solid var(--surface4);
   }
+
+  &:fullscreen {
+    /* The controls lie over the video, which only makes room for pinned ones */
+    #controls {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      transition: var(--duration);
+      transition-property: opacity, visibility;
+    }
+
+    #controls #pin-btn {
+      display: block;
+    }
+
+    &[data-pinned] #screen {
+      margin-block-end: var(--controls-height);
+    }
+
+    &[data-idle] {
+      cursor: none;
+    }
+
+    &[data-idle]:not([data-pinned]) #controls {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+  }
 }
 
 #action-feedback {
@@ -220,6 +252,16 @@ body {
   &[hidden] {
     display: none;
   }
+}
+
+/* Only useful in fullscreen */
+#controls #pin-btn {
+  display: none;
+}
+
+#pin-btn[aria-pressed="true"] {
+  color: var(--text1);
+  font-variation-settings: "FILL" 1;
 }
 
 #controls {

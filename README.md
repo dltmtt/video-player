@@ -8,6 +8,7 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Recently watched list on the start screen. to reopen a video in one click (Chromium browsers only)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - Global Media Controls integration
+- Controls and pointer hide automatically in fullscreen; pin the controls to keep them on screen
 - Double-tap the left or right side of the video to skip 10 seconds on touch screens
 - Register as a handler for video files
 
