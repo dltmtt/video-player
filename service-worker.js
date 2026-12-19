@@ -13,6 +13,7 @@ const staticResourcesToCache = [
   "./styles/colors.css",
   "./styles/main.css",
   "./scripts/script.js",
+  "./scripts/recents.js",
 ];
 
 self.addEventListener("install", (e) => {

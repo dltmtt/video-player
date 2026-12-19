@@ -53,6 +53,9 @@ let currentTrackUrl = null;
 let previewTarget = 0;
 let volumeFeedbackTimeout;
 let lastProgressSave = 0;
+// Name and file handle (if any) of the loaded video
+// oxlint-disable-next-line no-unused-vars -- read by recents.js
+let currentVideo = null;
 let lastPointerType;
 let lastTap = { zone: null, time: 0 };
 let singleTapTimeout;
@@ -347,6 +350,7 @@ videoPicker.addEventListener("change", () => {
 function showLoadingScreen() {
   message.textContent = "Loading…";
   filePicker?.remove();
+  document.querySelector("#recents")?.remove();
 }
 
 async function manageFileHandle(fileHandle) {
@@ -366,6 +370,10 @@ async function manageFileHandle(fileHandle) {
   // previous video's state is restored instead of the new one's
   localStorageKey = `${LOCAL_STORAGE_NAMESPACE}${await computeFileSignature(file)}`;
   video.src = URL.createObjectURL(file);
+  currentVideo = {
+    name: file.name.replace(/\.[^.]+$/, ""),
+    handle: fileHandle.getFile ? fileHandle : undefined,
+  };
   seekPreview.hidden = true;
   previewVideo.src = video.src;
 
@@ -772,6 +780,7 @@ function saveProgress() {
   if (video.ended || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
 
   updateLocalStorage();
+  saveRecent();
   lastProgressSave = Date.now();
 }
 
@@ -792,6 +801,8 @@ video.onended = () => {
 document.addEventListener("keydown", (e) => {
   // Ignore key presses when a modifier key is pressed
   if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  // The start screen keeps the native behavior, to navigate the recent videos
+  if (player.hidden) return;
 
   // Sometimes somehow when a button is pressed, an element is focused
   if (e.key !== " " && document.activeElement.tagName !== "INPUT") {

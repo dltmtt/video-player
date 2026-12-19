@@ -33,8 +33,9 @@ body {
 
 #drag-panel {
   display: grid;
-  place-content: center;
+  place-content: safe center;
   place-items: center;
+  overflow-y: auto;
   gap: var(--gap);
   font-weight: bold;
   font-size: 2.25rem;
@@ -56,6 +57,88 @@ body {
   > * {
     margin-inline: 1em;
     text-align: center;
+  }
+}
+
+#recents {
+  font-size: 0.8375rem;
+  inline-size: min(56rem, 90vi);
+  margin-block-start: 2rem;
+
+  h2 {
+    font-size: 1rem;
+    margin-block-end: var(--gap);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    inline-size: 12rem;
+  }
+
+  .recent-open {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    inline-size: 100%;
+    padding: 0.375rem;
+    border-radius: 0.5rem;
+    color: var(--text2);
+    background: var(--surface2);
+    box-shadow: 0 0 0.5em
+      hsl(var(--surface-shadow) / calc(var(--shadow-strength) + 15%));
+
+    &:is(:hover, :focus-visible) {
+      color: var(--text1);
+      background: var(--surface3);
+    }
+  }
+
+  img {
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.25rem;
+    background-color: black;
+  }
+
+  progress {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 0.25rem;
+
+    &::-webkit-progress-bar {
+      background-color: var(--surface3);
+    }
+
+    &::-webkit-progress-value {
+      background-color: var(--text2);
+    }
+  }
+
+  span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .recent-remove {
+    position: absolute;
+    inset-block-start: 0.625rem;
+    inset-inline-end: 0.625rem;
+    padding: 0.125rem;
+    border-radius: 50%;
+    font-size: 1rem;
+    color: white;
+    background: rgb(0 0 0 / 60%);
   }
 }
 
