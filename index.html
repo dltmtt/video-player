@@ -12,11 +12,12 @@
 
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" sizes="any" />
   <link rel="stylesheet" href="styles/main.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@275,0..1&family=JetBrains+Mono"
     rel="stylesheet"
+    crossorigin
   />
   <link rel="manifest" href="app.webmanifest" />
 
@@ -25,6 +26,7 @@
   <div class="droppable" id="drag-panel">
     <span id="message">Drag and drop a video</span>
     <button type="button" id="file-picker">Choose file</button>
+    <input type="file" id="video-picker" accept="video/*,.mkv" hidden />
   </div>
   <div id="drop-overlay" hidden></div>
 

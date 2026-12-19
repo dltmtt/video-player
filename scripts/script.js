@@ -6,6 +6,9 @@ const preferences = {
 // SERVICE WORKER
 navigator.serviceWorker.register("service-worker.js");
 
+// The start screen has no icons: load their font now so it gets cached for offline use
+document.fonts.load('1em "Material Symbols Rounded"');
+
 // HTML ELEMENTS
 const dragPanel = document.querySelector("#drag-panel");
 const dropOverlay = document.querySelector("#drop-overlay");
@@ -15,6 +18,7 @@ const fileName = document.querySelector("#file-name");
 const video = document.querySelector("video");
 
 const filePicker = document.querySelector("#file-picker");
+const videoPicker = document.querySelector("#video-picker");
 
 const player = document.querySelector("#player");
 const playBtn = document.querySelector("#play-btn");
@@ -146,8 +150,9 @@ async function pickSubtitleFile() {
       });
       const file = await fileHandle.getFile();
       await loadSubtitleFile(file);
-    } catch (_abortError) {
-      // User cancelled
+    } catch (err) {
+      // Cancelling the picker is expected, anything else isn't
+      if (err.name !== "AbortError") console.error(err);
     }
   } else {
     subtitlePicker?.click();
@@ -223,7 +228,7 @@ dropOverlay.addEventListener("drop", async (e) => {
           try {
             const handle = await item.getAsFileSystemHandle();
             if (handle) fileHandles.push(handle);
-          } catch (_err) {
+          } catch {
             const f = item.getAsFile();
             if (f) files.push(f);
           }
@@ -284,6 +289,12 @@ function handleDragEnd() {
 
 // FILE INPUT
 filePicker?.addEventListener("click", async () => {
+  // Firefox and Safari don't support the File System Access API
+  if (!("showOpenFilePicker" in window)) {
+    videoPicker.click();
+    return;
+  }
+
   try {
     const [fileHandle] = await window.showOpenFilePicker({
       excludeAcceptAllOption: true,
@@ -301,8 +312,17 @@ filePicker?.addEventListener("click", async () => {
     showLoadingScreen();
 
     manageFileHandle(fileHandle);
-  } catch (_abortError) {
-    // User cancelled the file picker, do nothing
+  } catch (err) {
+    // Cancelling the picker is expected, anything else isn't
+    if (err.name !== "AbortError") console.error(err);
+  }
+});
+
+videoPicker.addEventListener("change", () => {
+  const [file] = videoPicker.files;
+  if (file) {
+    showLoadingScreen();
+    manageFileHandle(file);
   }
 });
 
@@ -344,17 +364,30 @@ async function manageFileHandle(fileHandle) {
   );
 
   // Bind the global media controls to the video
-  navigator.mediaSession.setActionHandler("seekbackward", replay);
-  navigator.mediaSession.setActionHandler("previoustrack", replay);
-  navigator.mediaSession.setActionHandler("previousslide", replay);
-  navigator.mediaSession.setActionHandler("seekforward", forward);
-  navigator.mediaSession.setActionHandler("nexttrack", forward);
-  navigator.mediaSession.setActionHandler("nextslide", forward);
+  const mediaActions = {
+    seekbackward: replay,
+    previoustrack: replay,
+    previousslide: replay,
+    seekforward: forward,
+    nexttrack: forward,
+    nextslide: forward,
+  };
+  for (const [action, handler] of Object.entries(mediaActions)) {
+    try {
+      navigator.mediaSession.setActionHandler(action, handler);
+    } catch {
+      // Some browsers throw on actions they don't know about
+    }
+  }
 
   // If the fonts are not loaded in 100ms, show the player anyway
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   Promise.race([document.fonts.ready, wait(100)]).then(() => {
-    document.startViewTransition?.(showPlayer) ?? showPlayer();
+    if (document.startViewTransition) {
+      document.startViewTransition(showPlayer);
+    } else {
+      showPlayer();
+    }
   });
 
   function showPlayer() {
@@ -364,7 +397,7 @@ async function manageFileHandle(fileHandle) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  window.launchQueue.setConsumer((launchParams) => {
+  window.launchQueue?.setConsumer((launchParams) => {
     if (launchParams.files?.length) {
       const file = launchParams.files[0];
       showLoadingScreen();
@@ -630,7 +663,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 function togglePlay() {
-  video.paused ? video.play() : video.pause();
+  if (video.paused) {
+    video.play();
+  } else {
+    video.pause();
+  }
 }
 
 function clamp(min, value, max) {
@@ -649,15 +686,19 @@ function forward() {
 }
 
 function togglePictureInPicture() {
-  document.pictureInPictureElement
-    ? document.exitPictureInPicture()
-    : video.requestPictureInPicture();
+  if (document.pictureInPictureElement) {
+    document.exitPictureInPicture();
+  } else {
+    video.requestPictureInPicture();
+  }
 }
 
 function toggleFullScreen() {
-  document.fullscreenElement
-    ? document.exitFullscreen()
-    : player.requestFullscreen();
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else {
+    player.requestFullscreen();
+  }
 }
 
 function toggleZoom() {
@@ -738,7 +779,7 @@ function updateLocalStorage() {
     timer: video.currentTime,
     playbackRate: video.playbackRate,
     lastOpened: Date.now(),
-    timeIndicator: timeIndicator.dataset.state,
+    timeIndicator: timeIndicatorToggle.dataset.state,
     subtitlesShowing: hasShowingTrack,
   };
   localStorage.setItem(localStorageKey, JSON.stringify(state));
@@ -748,7 +789,9 @@ function restoreFromLocalStorage() {
   const state = JSON.parse(localStorage.getItem(localStorageKey));
   video.currentTime = state.timer;
   video.playbackRate = state.playbackRate;
-  timeIndicator.dataset.state = state.timeIndicator;
+  if (state.timeIndicator) {
+    timeIndicatorToggle.dataset.state = state.timeIndicator;
+  }
   if (
     state.subtitlesShowing !== undefined &&
     video.textTracks &&

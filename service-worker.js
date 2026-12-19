@@ -4,17 +4,20 @@ const dynamicResourcesToCache = [
   "https://fonts.gstatic.com",
 ];
 const staticResourcesToCache = [
-  "/?utm_source=pwa",
-  "/index.html",
-  "/styles/reset.css",
-  "/styles/colors.css",
-  "/styles/main.css",
-  "/scripts/script.js",
+  "./",
+  "./?utm_source=pwa",
+  "./index.html",
+  "./app.webmanifest",
+  "./icons/icon.svg",
+  "./styles/reset.css",
+  "./styles/colors.css",
+  "./styles/main.css",
+  "./scripts/script.js",
 ];
 
 self.addEventListener("install", (e) => {
-  // Filter out resources that are not served over HTTP, e.g., Chrome extension resources
-  if (!e.request?.url.startsWith("http")) return;
+  // Extension resources are already available offline and can't be cached
+  if (!self.location.protocol.startsWith("http")) return;
 
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -26,21 +29,35 @@ self.addEventListener("install", (e) => {
 self.addEventListener("fetch", (e) => {
   const requestUrl = new URL(e.request.url);
 
+  if (e.request.method !== "GET" || !requestUrl.protocol.startsWith("http")) {
+    return;
+  }
+
+  // Fonts rarely change: serve them from the cache first
+  const cacheFirst = dynamicResourcesToCache.includes(requestUrl.origin);
+  if (!cacheFirst && requestUrl.origin !== self.location.origin) return;
+
   e.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cachedResponse = await cache.match(e.request);
-      if (cachedResponse) return cachedResponse;
 
-      if (dynamicResourcesToCache.includes(requestUrl.origin)) {
-        const networkResponse = await fetch(e.request);
-        if (networkResponse?.ok) {
-          cache.put(e.request, networkResponse.clone());
-        }
-        return networkResponse;
+      if (cacheFirst) {
+        const cachedResponse = await cache.match(e.request);
+        if (cachedResponse) return cachedResponse;
       }
 
-      return fetch(e.request);
+      // The app's own files come from the network first, so updates show up
+      try {
+        const networkResponse = await fetch(e.request);
+        if (networkResponse.ok) {
+          e.waitUntil(cache.put(e.request, networkResponse.clone()));
+        }
+        return networkResponse;
+      } catch (err) {
+        const cachedResponse = await cache.match(e.request);
+        if (cachedResponse) return cachedResponse;
+        throw err;
+      }
     })(),
   );
 });
