@@ -185,5 +185,63 @@
       </button>
     </div>
     <input type="file" id="subtitle-picker" accept=".vtt,.srt" hidden />
+
+    <dialog id="help" aria-labelledby="help-title" closedby="any" tabindex="-1">
+      <h2 id="help-title">Keyboard shortcuts</h2>
+      <button
+        type="button"
+        aria-label="Close"
+        class="material-symbols-rounded"
+        id="help-close-btn"
+        title="Close (Esc)"
+      >
+        close
+      </button>
+      <section>
+        <h3>Playback</h3>
+        <dl>
+          <dt><kbd>Space</kbd> <kbd>K</kbd></dt>
+          <dd>Play/pause</dd>
+          <dt><kbd>←</kbd> <kbd>Z</kbd></dt>
+          <dd>Rewind 10 seconds</dd>
+          <dt><kbd>→</kbd> <kbd>X</kbd></dt>
+          <dd>Forward 10 seconds</dd>
+          <dt><kbd>,</kbd> <kbd>.</kbd></dt>
+          <dd>Previous/next frame</dd>
+          <dt><kbd>S</kbd> <kbd>D</kbd></dt>
+          <dd>Slow down/speed up by 0.1x</dd>
+          <dt><kbd>A</kbd></dt>
+          <dd>Speed 1.8x</dd>
+          <dt><kbd>R</kbd></dt>
+          <dd>Reset speed</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Sound and view</h3>
+        <dl>
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt>
+          <dd>Volume up/down</dd>
+          <dt><kbd>M</kbd></dt>
+          <dd>Mute</dd>
+          <dt><kbd>F</kbd> <kbd>Enter</kbd></dt>
+          <dd>Fullscreen</dd>
+          <dt><kbd>C</kbd></dt>
+          <dd>Zoom</dd>
+          <dt><kbd>P</kbd></dt>
+          <dd>Picture-in-Picture</dd>
+          <dt><kbd>V</kbd></dt>
+          <dd>Subtitles on/off, or load them</dd>
+          <dt><kbd>T</kbd></dt>
+          <dd>Elapsed/remaining time</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Help</h3>
+        <dl>
+          <dt><kbd>?</kbd></dt>
+          <dd>Show/hide this list</dd>
+        </dl>
+      </section>
+    </dialog>
   </div>
 </html>

@@ -36,3 +36,6 @@ export const durationOrFinishAt = document.querySelector("#duration-or-finish-at
 export const seekPreview = document.querySelector("#seek-preview");
 export const previewVideo = document.querySelector("#preview-video");
 export const previewTime = document.querySelector("#preview-time");
+
+export const help = document.querySelector("#help");
+export const helpCloseBtn = document.querySelector("#help-close-btn");

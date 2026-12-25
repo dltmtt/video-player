@@ -1,5 +1,5 @@
 import { preferences } from "./config.js";
-import { player, speedControls, video } from "./dom.js";
+import { help, helpCloseBtn, player, speedControls, video } from "./dom.js";
 import {
   forward,
   replay,
@@ -16,12 +16,22 @@ import { setVolume, showVolumeFeedback, toggleMute } from "./volume.js";
 // KEYBOARD SHORTCUTS
 document.addEventListener("keydown", (e) => {
   // Leave the browser's and the system's shortcuts alone
-  if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
   // The start screen keeps the native behavior, to navigate the recent videos
   if (player.hidden) return;
 
   // The same with Caps Lock on
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+
+  // Shift is needed for it on most keyboards, so it comes before the Shift shortcuts
+  if (key === "?") {
+    toggleHelp();
+    return;
+  }
+  // The list of shortcuts handles its own keys, like Esc to close it
+  if (help.open) return;
+
+  if (e.shiftKey) return;
 
   // Sometimes somehow when a button is pressed, an element is focused
   if (e.key !== " " && document.activeElement.tagName !== "INPUT") {
@@ -94,3 +104,15 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// LIST OF SHORTCUTS
+function toggleHelp() {
+  if (help.open) {
+    help.close();
+  } else {
+    help.showModal();
+    // Rather than the close button, which would look highlighted
+    help.focus();
+  }
+}
+
+helpCloseBtn.onclick = () => help.close();

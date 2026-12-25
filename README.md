@@ -58,4 +58,5 @@ The following keyboard shortcuts are supported:
 |                      <kbd>C</kbd>                      | Toggle video zoom     |
 |                      <kbd>P</kbd>                      | Toggle PiP            |
 |            <kbd>F</kbd><br><kbd>Enter</kbd>            | Toggle fullscreen     |
+|                      <kbd>?</kbd>                      | Show/hide the list of shortcuts |
 
