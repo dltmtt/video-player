@@ -2,6 +2,7 @@
 import "./continue-watching.js";
 import "./controls.js";
 import "./files.js";
+import "./playlists.js";
 import "./gestures.js";
 import "./keyboard.js";
 import "./playback.js";

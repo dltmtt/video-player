@@ -22,6 +22,7 @@ const staticResourcesToCache = [
   "./scripts/keyboard.js",
   "./scripts/main.js",
   "./scripts/playback.js",
+  "./scripts/playlists.js",
   "./scripts/progress.js",
   "./scripts/seek-preview.js",
   "./scripts/state.js",

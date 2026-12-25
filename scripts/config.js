@@ -7,6 +7,8 @@ export const preferences = {
   doubleTapDelay: 300,
   actionFeedbackDuration: 500,
   controlsHideDelay: 3000,
+  // Seconds before the next video of a folder starts (0 to start it right away)
+  nextVideoCountdown: 10,
   // Saved progress, subtitles and continue watching entries are deleted after
   // this long without opening the video
   maxAge: 30 * 24 * 60 * 60 * 1000,

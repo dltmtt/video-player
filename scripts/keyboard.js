@@ -9,6 +9,7 @@ import {
   togglePlay,
   toggleZoom,
 } from "./playback.js";
+import { playEpisode } from "./playlists.js";
 import { toggleSubtitles } from "./subtitles.js";
 import { toggleTimeIndicator } from "./timeline.js";
 import { setVolume, showVolumeFeedback, toggleMute } from "./volume.js";
@@ -31,7 +32,12 @@ document.addEventListener("keydown", (e) => {
   // The list of shortcuts handles its own keys, like Esc to close it
   if (help.open) return;
 
-  if (e.shiftKey) return;
+  // Switch videos in a folder
+  if (e.shiftKey) {
+    if (key === "n") playEpisode(1);
+    if (key === "p") playEpisode(-1);
+    return;
+  }
 
   // Sometimes somehow when a button is pressed, an element is focused
   if (e.key !== " " && document.activeElement.tagName !== "INPUT") {

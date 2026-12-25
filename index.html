@@ -25,8 +25,11 @@
 
   <div class="droppable" id="drag-panel" data-loading>
     <span id="message">Drag and drop a video</span>
-    <button type="button" id="file-picker">Choose file</button>
-    <input type="file" id="video-picker" accept="video/*,.mkv" hidden />
+    <div id="pickers">
+      <button type="button" id="file-picker">Choose file</button>
+      <button type="button" id="folder-picker" hidden>Choose folder</button>
+    </div>
+    <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
     <section
       id="continue-watching"
       aria-labelledby="continue-watching-title"
@@ -47,6 +50,14 @@
         aria-hidden="true"
         hidden
       ></div>
+      <div id="up-next" hidden>
+        <p>Next video in <span id="up-next-seconds"></span></p>
+        <p id="up-next-name" aria-live="polite"></p>
+        <div>
+          <button type="button" id="up-next-play">Play now</button>
+          <button type="button" id="up-next-cancel">Cancel</button>
+        </div>
+      </div>
     </div>
 
     <div id="controls" aria-controls="video">
@@ -90,6 +101,26 @@
         title="Forward 10 seconds (X)"
       >
         forward_10
+      </button>
+      <button
+        type="button"
+        aria-label="Previous video"
+        class="material-symbols-rounded"
+        id="previous-btn"
+        title="Previous video (Shift+P)"
+        hidden
+      >
+        skip_previous
+      </button>
+      <button
+        type="button"
+        aria-label="Next video"
+        class="material-symbols-rounded"
+        id="next-btn"
+        title="Next video (Shift+N)"
+        hidden
+      >
+        skip_next
       </button>
       <div id="volume-control">
         <button
@@ -237,6 +268,15 @@
           <dd>Subtitles on/off, or load them</dd>
           <dt><kbd>T</kbd></dt>
           <dd>Elapsed/remaining time</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Several videos</h3>
+        <dl>
+          <dt><kbd>Shift</kbd>+<kbd>N</kbd></dt>
+          <dd>Next video</dd>
+          <dt><kbd>Shift</kbd>+<kbd>P</kbd></dt>
+          <dd>Previous video</dd>
         </dl>
       </section>
       <section>

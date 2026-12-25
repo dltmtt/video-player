@@ -6,14 +6,23 @@ export const message = document.querySelector("#message");
 export const fileName = document.querySelector("#file-name");
 export const video = document.querySelector("video");
 export const actionFeedback = document.querySelector("#action-feedback");
+export const upNext = document.querySelector("#up-next");
+export const upNextSeconds = document.querySelector("#up-next-seconds");
+export const upNextName = document.querySelector("#up-next-name");
+export const upNextPlay = document.querySelector("#up-next-play");
+export const upNextCancel = document.querySelector("#up-next-cancel");
 
+export const pickers = document.querySelector("#pickers");
 export const filePicker = document.querySelector("#file-picker");
+export const folderPicker = document.querySelector("#folder-picker");
 export const videoPicker = document.querySelector("#video-picker");
 export const continueWatchingSection = document.querySelector("#continue-watching");
 export const continueWatchingList = document.querySelector("#continue-watching-list");
 
 export const player = document.querySelector("#player");
 export const playBtn = document.querySelector("#play-btn");
+export const previousBtn = document.querySelector("#previous-btn");
+export const nextBtn = document.querySelector("#next-btn");
 export const fullscreenBtn = document.querySelector("#fullscreen-btn");
 export const zoomBtn = document.querySelector("#zoom-btn");
 export const speedControls = document.querySelector("#speed-controls");

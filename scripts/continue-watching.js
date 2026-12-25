@@ -5,6 +5,7 @@ import {
   message,
 } from "./dom.js";
 import { openVideo } from "./files.js";
+import { listFolder } from "./playlists.js";
 import { getAllVideos, updateVideo } from "./storage.js";
 
 // CONTINUE WATCHING
@@ -21,19 +22,27 @@ async function unlist(id) {
 }
 
 async function openEntry(entry) {
+  // Access to a folder covers the videos in it, so only one prompt is needed
+  const permissionTarget = entry.folder ?? entry.handle;
   try {
     const options = { mode: "read" };
     if (
-      (await entry.handle.queryPermission(options)) !== "granted" &&
-      (await entry.handle.requestPermission(options)) !== "granted"
+      (await permissionTarget.queryPermission(options)) !== "granted" &&
+      (await permissionTarget.requestPermission(options)) !== "granted"
     ) {
       return;
     }
 
-    // Fails if the file was moved or deleted
+    // Both fail if the file or folder was moved or deleted
+    let playlist = null;
+    if (entry.folder) {
+      const contents = await listFolder(entry.folder);
+      const index = contents.files.findIndex((file) => file.name === entry.handle.name);
+      if (index !== -1) playlist = { ...contents, index };
+    }
     await entry.handle.getFile();
 
-    await openVideo(entry.handle);
+    await openVideo(entry.handle, playlist);
   } catch (err) {
     if (err.name !== "NotFoundError") {
       console.error(err);
@@ -50,13 +59,14 @@ function createListItem(entry) {
   const openBtn = document.createElement("button");
   openBtn.type = "button";
   openBtn.className = "continue-open";
-  openBtn.title = entry.name;
+  openBtn.title = entry.folder ? `${entry.folder.name} / ${entry.name}` : entry.name;
   openBtn.onclick = () => openEntry(entry);
 
   const thumbnail = document.createElement("img");
   thumbnail.alt = "";
   if (entry.thumbnail) thumbnail.src = entry.thumbnail;
 
+  // Empty for the next video of a folder, not played yet
   const progress = document.createElement("progress");
   progress.value = entry.time ?? 0;
   if (entry.duration) progress.max = entry.duration;

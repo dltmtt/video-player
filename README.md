@@ -3,9 +3,11 @@
 This video player is a PWA that allows you to watch local videos in your browser. It supports the following features:
 
 - Light/dark theme (following system preferences)
-- Subtitles & captions support (`.vtt`, `.srt` files via file picker or drag-and-drop), remembered for each video
+- Subtitles & captions support (`.vtt`, `.srt` files via file picker or drag-and-drop), remembered for each video. In a folder, `Episode 1.srt` or `Episode 1.en.srt` is loaded for `Episode 1.mp4`
 - Continue watching from where you left off[^1]
 - Continue watching list on the start screen, to resume an unfinished video in one click (Chromium browsers only)
+- Open a folder to watch its videos in order, like episodes: the next one starts after a short countdown, subtitles named like the videos are loaded automatically, and reopening the folder resumes where you left off (Chromium browsers only)
+- Drop or choose several videos at once to play them in the same way, one after the other, each with the subtitles named like it
 - Frame preview and time when hovering over the seek bar
 - Volume and playback speed (0.1x to 16x) controls, with the volume remembered
 - Picture-in-Picture and zoom to fill the screen
@@ -29,7 +31,7 @@ This video player is a PWA that allows you to watch local videos in your browser
 
 ## Usage
 
-To open a video, drag and drop it onto the app or click on the `Choose file` button. Subtitle files (`.vtt` or `.srt`) can also be dropped directly onto the player or loaded via the subtitles button (right-click it to load a different file).
+To open a video, drag and drop it onto the app or click on the `Choose file` button. To watch a folder of videos in order, drop the folder or click on `Choose folder`; Several videos dropped or chosen together play the same way, sorted by name. The previous/next buttons, <kbd>Shift</kbd>+<kbd>P</kbd>/<kbd>N</kbd> and the media keys switch between the videos. Subtitle files (`.vtt` or `.srt`) can also be dropped directly onto the player or loaded via the subtitles button (right-click it to load a different file).
 If another video is opened, its state will be saved and the dragged video will replace the current one.
 
 Alternatively, install the PWA, right click on the video you want to open, select `Open With` and choose this app.
@@ -58,5 +60,7 @@ The following keyboard shortcuts are supported:
 |                      <kbd>C</kbd>                      | Toggle video zoom     |
 |                      <kbd>P</kbd>                      | Toggle PiP            |
 |            <kbd>F</kbd><br><kbd>Enter</kbd>            | Toggle fullscreen     |
+|                <kbd>Shift</kbd>+<kbd>N</kbd>                | Next video            |
+|                <kbd>Shift</kbd>+<kbd>P</kbd>                | Previous video        |
 |                      <kbd>?</kbd>                      | Show/hide the list of shortcuts |
 

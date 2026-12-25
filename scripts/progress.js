@@ -58,6 +58,8 @@ export function saveProgress() {
   updateVideo(state.videoId, {
     name: state.currentVideo.name,
     handle: state.currentVideo.handle,
+    // Set when the video was opened from a folder, to go on with the next one
+    folder: state.currentVideo.playlist?.folder,
     time: video.currentTime,
     duration: video.duration,
     playbackRate: video.playbackRate,
