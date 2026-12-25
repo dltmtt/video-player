@@ -17,6 +17,7 @@ export const zoomBtn = document.querySelector("#zoom-btn");
 export const speedControls = document.querySelector("#speed-controls");
 export const controls = document.querySelector("#controls");
 export const videoScreen = document.querySelector("#screen");
+export const pipBtn = document.querySelector("#pip-btn");
 export const pinBtn = document.querySelector("#pin-btn");
 export const volumeControl = document.querySelector("#volume-control");
 export const muteBtn = document.querySelector("#mute-btn");

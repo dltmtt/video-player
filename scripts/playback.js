@@ -2,6 +2,7 @@ import { preferences } from "./config.js";
 import {
   forwardBtn,
   fullscreenBtn,
+  pipBtn,
   playBtn,
   player,
   replayBtn,
@@ -103,6 +104,11 @@ export function toggleZoom() {
 }
 
 // Picture-in-Picture
+// Not available in every browser, like Firefox
+pipBtn.hidden = !document.pictureInPictureEnabled;
+pipBtn.onclick = togglePictureInPicture;
+video.addEventListener("enterpictureinpicture", () => pipBtn.setAttribute("aria-pressed", true));
+video.addEventListener("leavepictureinpicture", () => pipBtn.setAttribute("aria-pressed", false));
 
 export function togglePictureInPicture() {
   if (document.pictureInPictureElement) {

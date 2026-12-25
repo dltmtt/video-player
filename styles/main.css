@@ -267,7 +267,7 @@ body {
   display: none;
 }
 
-#pin-btn[aria-pressed="true"] {
+:is(#pin-btn, #pip-btn)[aria-pressed="true"] {
   color: var(--text1);
   font-variation-settings: "FILL" 1;
 }
@@ -630,7 +630,7 @@ video::cue {
 
     /* Done by tapping the video, or by the hardware buttons. The mute button
        only shows up to undo a mute */
-    :is(#play-btn, #replay-btn, #forward-btn, #zoom-btn, #pin-btn),
+    :is(#play-btn, #replay-btn, #forward-btn, #zoom-btn, #pip-btn, #pin-btn),
     #file-name-container,
     #volume-control:has([aria-label="Mute"]) {
       display: none !important;
