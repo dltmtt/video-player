@@ -6,7 +6,10 @@ import { removeExtension } from "./utils.js";
 // SUBTITLES
 let currentTrackUrl = null;
 
-export function isSubtitleFile({ name, type }) {
+export function isSubtitleFile(file) {
+  if (!file) return false;
+  const name = file.name ?? "";
+  const type = file.type?.toLowerCase() ?? "";
   return /\.(srt|vtt)$/i.test(name) || type === "text/vtt" || type === "application/x-subrip";
 }
 
@@ -41,6 +44,9 @@ function showSubtitles(vtt, label, showing) {
   track.src = currentTrackUrl;
   track.default = showing;
   video.appendChild(track);
+  // Setting "disabled" on a new track changes nothing, so Chrome treats it as not
+  // configured and may turn it on if the previous video's subtitles were showing
+  track.track.mode = "hidden";
   track.track.mode = showing ? "showing" : "disabled";
 
   updateSubtitlesBtnState();
@@ -63,13 +69,19 @@ export async function restoreSubtitles() {
 }
 
 export async function loadSubtitleFile(file) {
+  if (!file) return;
+
   clearSubtitles();
+  const id = state.videoId;
 
   try {
     const subtitles = await readSubtitleFile(file);
+    // Don't attach these subtitles to a video opened in the meantime
+    if (id !== state.videoId) return;
+
     showSubtitles(subtitles.vtt, subtitles.label, true);
     // Nothing to store them with before a video is opened
-    if (state.videoId) await updateVideo(state.videoId, { subtitles, subtitlesShowing: true });
+    if (id) await updateVideo(id, { subtitles, subtitlesShowing: true });
   } catch (err) {
     console.error("Failed to load subtitle file:", err);
   }
