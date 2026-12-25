@@ -5,7 +5,7 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Light/dark theme (following system preferences)
 - Subtitles & captions support (`.vtt`, `.srt` files via file picker or drag-and-drop), remembered for each video
 - Continue watching from where you left off[^1]
-- Recently watched list on the start screen, to reopen a video in one click (Chromium browsers only)
+- Continue watching list on the start screen, to resume an unfinished video in one click (Chromium browsers only)
 - Frame preview and time when hovering over the seek bar
 - Volume and playback speed (0.1x to 16x) controls, with the volume remembered
 - Picture-in-Picture and zoom to fill the screen
@@ -18,7 +18,7 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Works offline
 - Register as a handler for video files
 
-[^1]: Everything is saved in your browser only, and is lost if you clear its data. The playback position is deleted when the video ends; it, the subtitles and the recently watched entries are also deleted for videos last opened more than 30 days before.
+[^1]: Everything is saved in your browser only, and is lost if you clear its data. When a video ends, it starts over next time and leaves the continue watching list. Everything saved about a video is deleted when it hasn't been opened for 30 days.
 
 ## Screenshots
 

@@ -7,4 +7,7 @@ export const preferences = {
   doubleTapDelay: 300,
   actionFeedbackDuration: 500,
   controlsHideDelay: 3000,
+  // Saved progress, subtitles and continue watching entries are deleted after
+  // this long without opening the video
+  maxAge: 30 * 24 * 60 * 60 * 1000,
 };

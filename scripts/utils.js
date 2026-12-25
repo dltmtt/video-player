@@ -46,3 +46,13 @@ export async function computeFileSignature(
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
+
+// "Episode 1.mp4" → "Episode 1"
+export function removeExtension(fileName) {
+  return fileName.replace(/\.[^.]+$/, "");
+}
+
+// Dropped and picked files come as files, or as handles in Chromium
+export async function toFile(fileOrHandle) {
+  return "getFile" in fileOrHandle ? fileOrHandle.getFile() : fileOrHandle;
+}

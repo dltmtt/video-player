@@ -1,11 +1,11 @@
 // Entry point: each module wires up its own part of the page when imported
+import "./continue-watching.js";
 import "./controls.js";
 import "./files.js";
 import "./gestures.js";
 import "./keyboard.js";
 import "./playback.js";
 import "./progress.js";
-import "./recents.js";
 import "./seek-preview.js";
 import "./subtitles.js";
 import "./timeline.js";

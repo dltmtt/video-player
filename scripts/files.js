@@ -9,13 +9,14 @@ import {
   previewVideo,
   video,
   videoPicker,
+  continueWatchingSection,
 } from "./dom.js";
 import { forward, replay } from "./playback.js";
-import { LOCAL_STORAGE_NAMESPACE, saveProgress } from "./progress.js";
+import { saveProgress } from "./progress.js";
 import { hideSeekPreview } from "./seek-preview.js";
 import { state } from "./state.js";
 import { clearSubtitles, isSubtitleFile, loadSubtitleFile, restoreSubtitles } from "./subtitles.js";
-import { computeFileSignature } from "./utils.js";
+import { computeFileSignature, removeExtension, toFile } from "./utils.js";
 
 // OPENING FILES
 function isVideoFile(file) {
@@ -79,7 +80,7 @@ dropOverlay.addEventListener("drop", async (e) => {
     if (!video.src) {
       showLoadingScreen();
     }
-    await manageFileHandle(videoItem.handle || videoItem.file);
+    await openVideo(videoItem.handle || videoItem.file);
   }
 
   if (subtitleItem) {
@@ -90,7 +91,7 @@ dropOverlay.addEventListener("drop", async (e) => {
       await loadSubtitleFile(first.file);
     } else {
       if (!video.src) showLoadingScreen();
-      await manageFileHandle(first.handle || first.file);
+      await openVideo(first.handle || first.file);
     }
   }
 
@@ -130,7 +131,7 @@ filePicker?.addEventListener("click", async () => {
 
     showLoadingScreen();
 
-    manageFileHandle(fileHandle);
+    openVideo(fileHandle);
   } catch (err) {
     // Cancelling the picker is expected, anything else isn't
     if (err.name !== "AbortError") console.error(err);
@@ -141,7 +142,7 @@ videoPicker.addEventListener("change", () => {
   const [file] = videoPicker.files;
   if (file) {
     showLoadingScreen();
-    manageFileHandle(file);
+    openVideo(file);
   }
 });
 
@@ -149,14 +150,13 @@ videoPicker.addEventListener("change", () => {
 export function showLoadingScreen() {
   message.textContent = "Loading…";
   filePicker?.remove();
-  document.querySelector("#recents")?.remove();
+  continueWatchingSection.remove();
 }
 
-export async function manageFileHandle(fileHandle) {
-  const file = fileHandle.getFile ? await fileHandle.getFile() : fileHandle;
-
-  // Display the file name without the extension
-  fileName.textContent = file.name.replace(/\.[^.]+$/, "");
+export async function openVideo(fileHandle) {
+  const isHandle = "getFile" in fileHandle;
+  const file = await toFile(fileHandle);
+  const name = removeExtension(file.name);
 
   if (video.src) {
     saveProgress();
@@ -164,15 +164,12 @@ export async function manageFileHandle(fileHandle) {
     clearSubtitles();
   }
 
-  // Don't change the order of these two lines! Otherwise, the loadedmetadata event
-  // fires before a new hash is computed and if I drag 'n' drop another video, the
-  // previous video's state is restored instead of the new one's
-  state.storageKey = `${LOCAL_STORAGE_NAMESPACE}${await computeFileSignature(file)}`;
+  // Everything about the new video must be set before its source: otherwise,
+  // its events can fire with the previous video's state
+  state.videoId = await computeFileSignature(file);
+  state.currentVideo = { name, handle: isHandle ? fileHandle : undefined };
   video.src = URL.createObjectURL(file);
-  state.currentVideo = {
-    name: file.name.replace(/\.[^.]+$/, ""),
-    handle: fileHandle.getFile ? fileHandle : undefined,
-  };
+  fileName.textContent = name;
   hideSeekPreview();
   previewVideo.src = video.src;
   restoreSubtitles();
@@ -226,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (launchParams.files?.length) {
       const file = launchParams.files[0];
       showLoadingScreen();
-      manageFileHandle(file);
+      openVideo(file);
     }
   });
 });

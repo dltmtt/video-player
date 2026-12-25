@@ -17,7 +17,7 @@ import { setVolume, showVolumeFeedback, toggleMute } from "./volume.js";
 document.addEventListener("keydown", (e) => {
   // Leave the browser's and the system's shortcuts alone
   if (e.ctrlKey || e.altKey || e.metaKey) return;
-  // The start screen keeps the native behavior, to navigate the recent videos
+  // The start screen keeps the native behavior, to navigate the continue watching list
   if (player.hidden) return;
 
   // The same with Caps Lock on

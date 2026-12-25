@@ -9,6 +9,8 @@ export const actionFeedback = document.querySelector("#action-feedback");
 
 export const filePicker = document.querySelector("#file-picker");
 export const videoPicker = document.querySelector("#video-picker");
+export const continueWatchingSection = document.querySelector("#continue-watching");
+export const continueWatchingList = document.querySelector("#continue-watching-list");
 
 export const player = document.querySelector("#player");
 export const playBtn = document.querySelector("#play-btn");

@@ -1,20 +1,13 @@
 import { subtitlePicker, subtitlesBtn, video } from "./dom.js";
 import { state } from "./state.js";
-import { databaseStore, promisify } from "./storage.js";
+import { getVideo, updateVideo } from "./storage.js";
+import { removeExtension } from "./utils.js";
 
 // SUBTITLES
 let currentTrackUrl = null;
 
-export function isSubtitleFile(file) {
-  if (!file) return false;
-  const name = file.name ? file.name.toLowerCase() : "";
-  const type = file.type ? file.type.toLowerCase() : "";
-  return (
-    name.endsWith(".vtt") ||
-    name.endsWith(".srt") ||
-    type === "text/vtt" ||
-    type === "application/x-subrip"
-  );
+export function isSubtitleFile({ name, type }) {
+  return /\.(srt|vtt)$/i.test(name) || type === "text/vtt" || type === "application/x-subrip";
 }
 
 function srtToVtt(srtText) {
@@ -31,9 +24,8 @@ export function clearSubtitles() {
     URL.revokeObjectURL(currentTrackUrl);
     currentTrackUrl = null;
   }
-  const tracks = video.querySelectorAll("track");
-  for (const t of tracks) {
-    t.remove();
+  for (const track of video.querySelectorAll("track")) {
+    track.remove();
   }
   updateSubtitlesBtnState();
 }
@@ -54,52 +46,30 @@ function showSubtitles(vtt, label, showing) {
   updateSubtitlesBtnState();
 }
 
-// Stores the subtitles of the current video, or updates what is stored
-async function rememberSubtitles(changes) {
-  if (!video.src) return;
-  const id = state.storageKey;
-  const store = await databaseStore("subtitles", "readwrite");
-  const previous = await promisify(store.get(id));
-  if (!previous && !changes.vtt) return;
-  await promisify(store.put({ ...previous, ...changes, id, lastOpened: Date.now() }));
+async function readSubtitleFile(file) {
+  const text = await file.text();
+  const isVtt = file.name.toLowerCase().endsWith(".vtt") || text.trim().startsWith("WEBVTT");
+  return { vtt: isVtt ? text : srtToVtt(text), label: removeExtension(file.name) };
 }
 
 export async function restoreSubtitles() {
-  const id = state.storageKey;
-  const saved = await promisify((await databaseStore("subtitles")).get(id));
+  const id = state.videoId;
+  const saved = await getVideo(id);
+  const subtitles = saved?.subtitles;
+
   // Another video or subtitle file may have been loaded in the meantime
-  if (!saved || id !== state.storageKey || currentTrackUrl) return;
-
-  showSubtitles(saved.vtt, saved.label, saved.showing);
-  await rememberSubtitles({});
-}
-
-async function forgetOldSubtitles() {
-  const store = await databaseStore("subtitles", "readwrite");
-  for (const entry of await promisify(store.getAll())) {
-    if (Date.now() - entry.lastOpened > 30 * 24 * 60 * 60 * 1000) {
-      store.delete(entry.id);
-    }
-  }
+  if (!subtitles || id !== state.videoId || currentTrackUrl) return;
+  showSubtitles(subtitles.vtt, subtitles.label, saved?.subtitlesShowing ?? true);
 }
 
 export async function loadSubtitleFile(file) {
-  if (!file) return;
-
   clearSubtitles();
 
   try {
-    const text = await file.text();
-    let vttContent;
-    if (file.name.toLowerCase().endsWith(".vtt") || text.trim().startsWith("WEBVTT")) {
-      vttContent = text;
-    } else {
-      vttContent = srtToVtt(text);
-    }
-
-    const label = file.name.replace(/\.[^.]+$/, "");
-    showSubtitles(vttContent, label, true);
-    await rememberSubtitles({ vtt: vttContent, label, showing: true });
+    const subtitles = await readSubtitleFile(file);
+    showSubtitles(subtitles.vtt, subtitles.label, true);
+    // Nothing to store them with before a video is opened
+    if (state.videoId) await updateVideo(state.videoId, { subtitles, subtitlesShowing: true });
   } catch (err) {
     console.error("Failed to load subtitle file:", err);
   }
@@ -128,32 +98,30 @@ export async function pickSubtitleFile() {
       if (err.name !== "AbortError") console.error(err);
     }
   } else {
-    subtitlePicker?.click();
+    subtitlePicker.click();
   }
 }
 
 export function toggleSubtitles() {
-  const tracks = video.textTracks;
-  if (!tracks || tracks.length === 0) {
+  const tracks = [...video.textTracks];
+  if (tracks.length === 0) {
     pickSubtitleFile();
     return;
   }
 
-  const anyShowing = Array.from(tracks).some((t) => t.mode === "showing");
-
-  for (let i = 0; i < tracks.length; i++) {
-    tracks[i].mode = anyShowing ? "disabled" : "showing";
+  const anyShowing = tracks.some((t) => t.mode === "showing");
+  for (const track of tracks) {
+    track.mode = anyShowing ? "disabled" : "showing";
   }
-  rememberSubtitles({ showing: !anyShowing });
+  if (state.videoId) updateVideo(state.videoId, { subtitlesShowing: !anyShowing });
 
   updateSubtitlesBtnState();
 }
 
-export function updateSubtitlesBtnState() {
-  if (!subtitlesBtn) return;
-  const tracks = video.textTracks;
-  const hasShowingTrack = tracks && Array.from(tracks).some((t) => t.mode === "showing");
-  const hasAnyTrack = tracks && tracks.length > 0;
+function updateSubtitlesBtnState() {
+  const tracks = [...video.textTracks];
+  const hasShowingTrack = tracks.some((t) => t.mode === "showing");
+  const hasAnyTrack = tracks.length > 0;
 
   if (hasShowingTrack) {
     subtitlesBtn.textContent = "subtitles";
@@ -174,25 +142,20 @@ export function updateSubtitlesBtnState() {
 }
 
 // Subtitles
-if (subtitlesBtn) {
-  subtitlesBtn.onclick = toggleSubtitles;
-  subtitlesBtn.oncontextmenu = (e) => {
-    e.preventDefault();
-    pickSubtitleFile();
-  };
-}
+subtitlesBtn.onclick = toggleSubtitles;
+subtitlesBtn.oncontextmenu = (e) => {
+  e.preventDefault();
+  pickSubtitleFile();
+};
 
-subtitlePicker?.addEventListener("change", async (e) => {
-  if (e.target.files?.length) {
-    await loadSubtitleFile(e.target.files[0]);
+subtitlePicker.addEventListener("change", async () => {
+  const [file] = subtitlePicker.files;
+  if (file) {
+    await loadSubtitleFile(file);
     subtitlePicker.value = "";
   }
 });
 
-if (video.textTracks) {
-  video.textTracks.addEventListener("change", updateSubtitlesBtnState);
-  video.textTracks.addEventListener("addtrack", updateSubtitlesBtnState);
-  video.textTracks.addEventListener("removetrack", updateSubtitlesBtnState);
+for (const event of ["change", "addtrack", "removetrack"]) {
+  video.textTracks.addEventListener(event, updateSubtitlesBtnState);
 }
-
-forgetOldSubtitles();

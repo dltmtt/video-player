@@ -1,20 +1,40 @@
 import { preferences } from "./config.js";
 import { timeIndicatorToggle, video } from "./dom.js";
-import { saveRecent } from "./recents.js";
 import { state } from "./state.js";
-import { updateSubtitlesBtnState } from "./subtitles.js";
+import { getVideo, updateVideo } from "./storage.js";
 import { updateTimeline } from "./timeline.js";
 
 // SAVED PROGRESS
-export const LOCAL_STORAGE_NAMESPACE = "video-player_";
+const THUMBNAIL_WIDTH = 320;
 let lastProgressSave = 0;
+// The video whose saved progress was applied: until then, saving would overwrite
+// it with the start of the video
+let restoredId;
 
-video.addEventListener("loadedmetadata", () => {
-  if (localStorage.getItem(state.storageKey)) {
-    restoreFromLocalStorage();
+video.addEventListener("loadedmetadata", async () => {
+  const id = state.videoId;
+  const saved = await getVideo(id);
+  // Another video may have been opened in the meantime
+  if (id !== state.videoId) return;
+
+  if (saved?.time !== undefined) {
+    video.currentTime = saved.time;
+    video.playbackRate = saved.playbackRate;
+    timeIndicatorToggle.dataset.state = saved.timeIndicator;
   }
   updateTimeline();
+  restoredId = id;
+
+  // Save right away, to add the video to the continue watching list. Its
+  // thumbnail is only there once the frame is loaded, after seeking if resuming
+  if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) await once(video, "loadeddata");
+  if (video.seeking) await once(video, "seeked");
+  if (id === state.videoId) saveProgress();
 });
+
+function once(target, event) {
+  return new Promise((resolve) => target.addEventListener(event, resolve, { once: true }));
+}
 
 // Save the progress whenever the page might go away. "beforeunload" isn't enough:
 // mobile browsers often discard a page without firing it
@@ -32,51 +52,36 @@ video.addEventListener("timeupdate", () => {
 });
 
 export function saveProgress() {
-  // Without metadata the current time is 0, which would overwrite the saved one
-  if (video.ended || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
+  if (video.ended || !restoredId || restoredId !== state.videoId) return;
 
-  updateLocalStorage();
-  saveRecent();
+  // Everything is read before saving: another video may be opened right after
+  updateVideo(state.videoId, {
+    name: state.currentVideo.name,
+    handle: state.currentVideo.handle,
+    time: video.currentTime,
+    duration: video.duration,
+    playbackRate: video.playbackRate,
+    timeIndicator: timeIndicatorToggle.dataset.state,
+    // Only shown in the list, which needs a handle to reopen the video
+    thumbnail: state.currentVideo.handle ? captureThumbnail() : undefined,
+    listed: true,
+  });
   lastProgressSave = Date.now();
 }
 
-// CLEANUP
-for (const key of Object.keys(localStorage)) {
-  if (!key.startsWith(LOCAL_STORAGE_NAMESPACE)) continue;
-  const entryDate = new Date(JSON.parse(localStorage.getItem(key)).lastOpened);
-  if (entryDate < new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
-    localStorage.removeItem(key);
-  }
-}
+// A finished video starts over next time, and has nothing left to continue
+video.addEventListener("ended", () => {
+  updateVideo(state.videoId, { time: 0, listed: false });
+});
 
-video.onended = () => {
-  localStorage.removeItem(state.storageKey);
-};
-
-function updateLocalStorage() {
-  const hasShowingTrack =
-    video.textTracks && Array.from(video.textTracks).some((t) => t.mode === "showing");
-  const saved = {
-    timer: video.currentTime,
-    playbackRate: video.playbackRate,
-    lastOpened: Date.now(),
-    timeIndicator: timeIndicatorToggle.dataset.state,
-    subtitlesShowing: hasShowingTrack,
-  };
-  localStorage.setItem(state.storageKey, JSON.stringify(saved));
-}
-
-function restoreFromLocalStorage() {
-  const saved = JSON.parse(localStorage.getItem(state.storageKey));
-  video.currentTime = saved.timer;
-  video.playbackRate = saved.playbackRate;
-  if (saved.timeIndicator) {
-    timeIndicatorToggle.dataset.state = saved.timeIndicator;
+function captureThumbnail() {
+  if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) {
+    return undefined;
   }
-  if (saved.subtitlesShowing !== undefined && video.textTracks && video.textTracks.length > 0) {
-    for (let i = 0; i < video.textTracks.length; i++) {
-      video.textTracks[i].mode = saved.subtitlesShowing ? "showing" : "disabled";
-    }
-    updateSubtitlesBtnState();
-  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = THUMBNAIL_WIDTH;
+  canvas.height = (THUMBNAIL_WIDTH * video.videoHeight) / video.videoWidth;
+  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.7);
 }
