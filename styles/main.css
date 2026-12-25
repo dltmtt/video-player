@@ -201,6 +201,10 @@ body {
     touch-action: manipulation;
   }
 
+  &[data-zoomed] #video {
+    object-fit: cover;
+  }
+
   &[data-file-hover] #video {
     scale: 0.75;
     border-radius: 1rem;

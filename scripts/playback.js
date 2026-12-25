@@ -97,13 +97,9 @@ export function toggleFullScreen() {
 zoomBtn.onclick = toggleZoom;
 
 export function toggleZoom() {
-  if (zoomBtn.textContent.trim() === "zoom_out_map") {
-    video.style.objectFit = "cover";
-    zoomBtn.textContent = "crop_free";
-  } else {
-    video.style.objectFit = "contain";
-    zoomBtn.textContent = "zoom_out_map";
-  }
+  const zoomed = player.toggleAttribute("data-zoomed");
+  zoomBtn.setAttribute("aria-pressed", zoomed);
+  zoomBtn.textContent = zoomed ? "crop_free" : "zoom_out_map";
 }
 
 // Picture-in-Picture
