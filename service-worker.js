@@ -38,9 +38,12 @@ self.addEventListener("install", (e) => {
 
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(staticResourcesToCache);
+      // Skip the HTTP cache, which may hold files from an older version
+      return cache.addAll(staticResourcesToCache.map((url) => new Request(url, { cache: "reload" })));
     }),
   );
+  // Take over right away: the app's files come from the network anyway
+  self.skipWaiting();
 });
 
 self.addEventListener("fetch", (e) => {
@@ -63,9 +66,11 @@ self.addEventListener("fetch", (e) => {
         if (cachedResponse) return cachedResponse;
       }
 
-      // The app's own files come from the network first, so updates show up
+      // The app's own files come from the network first, so updates show up.
+      // The HTTP cache must not answer on its own: it could mix files from two
+      // versions, and a missing export stops the whole app
       try {
-        const networkResponse = await fetch(e.request);
+        const networkResponse = await fetch(e.request, { cache: "no-cache" });
         if (networkResponse.ok) {
           e.waitUntil(cache.put(e.request, networkResponse.clone()));
         }
@@ -92,6 +97,8 @@ self.addEventListener("activate", (e) => {
           return null;
         }),
       );
+      // Control the pages opened before this version was installed
+      await self.clients.claim();
     })(),
   );
 });
