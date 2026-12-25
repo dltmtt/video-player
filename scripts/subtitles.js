@@ -1,7 +1,7 @@
 import { subtitlePicker, subtitlesBtn, video } from "./dom.js";
 import { state } from "./state.js";
 import { getVideo, updateVideo } from "./storage.js";
-import { removeExtension } from "./utils.js";
+import { removeExtension, toFile } from "./utils.js";
 
 // SUBTITLES
 let currentTrackUrl = null;
@@ -58,10 +58,77 @@ async function readSubtitleFile(file) {
   return { vtt: isVtt ? text : srtToVtt(text), label: removeExtension(file.name) };
 }
 
+// What may follow the video's name, as in "Episode 1.en.srt" or "Episode 1.pt-BR.sdh.srt"
+const LANGUAGE_SUFFIX = /^([a-z]{2,}(?:-[a-z0-9]+)*)((?:\.(?:forced|sdh|cc|hi))*)$/i;
+
+const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+
+// The position in the browser's languages, which may be "en", "eng" or "English"
+function languageRank(suffixLanguage, preferredLanguages) {
+  const name = suffixLanguage.toLowerCase();
+  let code;
+  try {
+    code = new Intl.Locale(name).language;
+  } catch {
+    // Too long for a language code: it can only be a full name
+  }
+  const rank = preferredLanguages.findIndex(
+    (language) => language === code || languageNames.of(language).toLowerCase() === name,
+  );
+  return rank === -1 ? preferredLanguages.length : rank;
+}
+
+// Lower is better: the browser's languages in order, and complete subtitles over
+// ones for the hearing impaired, over forced ones (which only cover foreign dialogue)
+function suffixRank(fileName, videoName, preferredLanguages) {
+  const stem = removeExtension(fileName).toLowerCase();
+  if (!stem.startsWith(`${videoName}.`)) return undefined;
+
+  const match = stem.slice(videoName.length + 1).match(LANGUAGE_SUFFIX);
+  if (!match) return undefined;
+
+  const [, language, flags] = match;
+  const flagsRank = /forced/i.test(flags) ? 2 : flags ? 1 : 0;
+  return languageRank(language, preferredLanguages) * 3 + flagsRank;
+}
+
+// In a playlist, the subtitles named like the video: "Episode 1.srt", or else the
+// best "Episode 1.en.srt" using the browser's preferred languages
+function findPlaylistSubtitles({ playlist, name } = {}, languages = navigator.languages ?? []) {
+  if (!playlist?.subtitles?.length || !name) return undefined;
+  const videoName = name.toLowerCase();
+  const preferredLanguages = languages.map((tag) => new Intl.Locale(tag).language);
+
+  let best;
+  let bestRank = Number.POSITIVE_INFINITY;
+  for (const subtitleFile of playlist.subtitles) {
+    const rank =
+      removeExtension(subtitleFile.name).toLowerCase() === videoName
+        ? -1
+        : suffixRank(subtitleFile.name, videoName, preferredLanguages);
+    if (rank === undefined) continue;
+    // Ties are broken by name, as the folder's order is arbitrary
+    if (rank < bestRank || (rank === bestRank && subtitleFile.name < best.name)) {
+      best = subtitleFile;
+      bestRank = rank;
+    }
+  }
+  return best;
+}
+
+// Subtitles loaded by hand are stored, and come before the ones in the playlist
 export async function restoreSubtitles() {
   const id = state.videoId;
   const saved = await getVideo(id);
-  const subtitles = saved?.subtitles;
+  let subtitles = saved?.subtitles;
+  const playlistSubtitles = !subtitles && findPlaylistSubtitles(state.currentVideo);
+  if (playlistSubtitles) {
+    try {
+      subtitles = await readSubtitleFile(await toFile(playlistSubtitles));
+    } catch (err) {
+      console.error("Failed to read playlist subtitle file:", err);
+    }
+  }
 
   // Another video or subtitle file may have been loaded in the meantime
   if (!subtitles || id !== state.videoId || currentTrackUrl) return;
@@ -171,3 +238,4 @@ subtitlePicker.addEventListener("change", async () => {
 for (const event of ["change", "addtrack", "removetrack"]) {
   video.textTracks.addEventListener(event, updateSubtitlesBtnState);
 }
+

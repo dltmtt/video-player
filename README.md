@@ -3,7 +3,7 @@
 This video player is a PWA that allows you to watch local videos in your browser. It supports the following features:
 
 - Light/dark theme (following system preferences)
-- Subtitles & captions support (`.vtt`, `.srt` files via file picker or drag-and-drop), remembered for each video. In a folder, `Episode 1.srt` or `Episode 1.en.srt` is loaded for `Episode 1.mp4`
+- Subtitles & captions support (`.vtt`, `.srt` files via file picker or drag-and-drop), remembered for each video. In a folder or playlist, `Episode 1.srt` or `Episode 1.en.srt` is loaded automatically (with the browser's language preferred)
 - Continue watching from where you left off[^1]
 - Continue watching list on the start screen, to resume an unfinished video in one click (Chromium browsers only)
 - Open a folder to watch its videos in order, like episodes: the next one starts after a short countdown, subtitles named like the videos are loaded automatically, and reopening the folder resumes where you left off (Chromium browsers only)
