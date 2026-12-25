@@ -1,0 +1,11 @@
+1
+00:00:00,000 --> 00:00:04,000
+Episodio 10 — Italiano completo (it): battuta 1
+
+2
+00:00:05,000 --> 00:00:09,000
+Episodio 10 — Italiano completo (it): battuta 2
+
+3
+00:00:10,000 --> 00:00:14,500
+Episodio 10 — Italiano completo (it): fine playlist
