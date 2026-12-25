@@ -30,15 +30,18 @@ import { computeFileSignature, removeExtension, toFile } from "./utils.js";
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 function createPlaylist(items) {
-  const files = items.filter(isVideoFile).sort((a, b) => collator.compare(a.name, b.name));
-  const subtitles = items.filter(isSubtitleFile);
+  // macOS leaves hidden "._Episode 1.mp4" companion files on external drives
+  const visible = items.filter((item) => !item.name.startsWith("."));
+  const files = visible.filter(isVideoFile).sort((a, b) => collator.compare(a.name, b.name));
+  const subtitles = visible.filter(isSubtitleFile);
   return { files, subtitles };
 }
 
 export async function listFolder(folder) {
   const handles = [];
   for await (const handle of folder.values()) {
-    if (handle.kind === "file") handles.push(handle);
+    // macOS leaves hidden "._Episode 1.mp4" companion files on external drives
+    if (handle.kind === "file" && !handle.name.startsWith(".")) handles.push(handle);
   }
   return { ...createPlaylist(handles), folder };
 }
