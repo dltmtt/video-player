@@ -62,6 +62,56 @@ export function forward() {
   showFeedback("forward_10", 5 / 6);
 }
 
+// Frame by frame
+// Browsers don't expose the frame rate: measure it from the frames shown during
+// playback, assuming 30 fps until then
+const DEFAULT_FRAME_DURATION = 1 / 30;
+let frameDuration = DEFAULT_FRAME_DURATION;
+let lastFrame = null;
+
+function measureFrame(_now, frame) {
+  // Only consecutive frames during playback, at normal speed or slower. The
+  // callback also runs after seeking while paused, keeping lastFrame current
+  if (
+    lastFrame &&
+    frame.presentedFrames - lastFrame.presentedFrames === 1 &&
+    !video.paused &&
+    video.playbackRate <= 1 &&
+    !video.seeking
+  ) {
+    const duration = frame.mediaTime - lastFrame.mediaTime;
+    // The shortest one, in case a frame was skipped
+    if (duration > 0 && (frameDuration === DEFAULT_FRAME_DURATION || duration < frameDuration)) {
+      frameDuration = duration;
+    }
+  }
+  lastFrame = frame;
+  video.requestVideoFrameCallback(measureFrame);
+}
+
+if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+  video.addEventListener("loadstart", () => {
+    frameDuration = DEFAULT_FRAME_DURATION;
+    lastFrame = null;
+  });
+  video.requestVideoFrameCallback(measureFrame);
+}
+
+// Pauses, then shows the previous (-1) or next (1) frame
+let stepTarget;
+export function stepFrame(direction) {
+  video.pause();
+  // Start from the frame on screen, or from the one still being sought when the
+  // key repeats quickly
+  const current =
+    video.seeking && stepTarget !== undefined
+      ? stepTarget - frameDuration / 2
+      : (lastFrame?.mediaTime ?? video.currentTime);
+  // Aim at the middle of the frame: its edges can round to the neighboring one
+  stepTarget = clamp(0, current + (direction + 0.5) * frameDuration, video.duration);
+  video.currentTime = stepTarget;
+}
+
 // Speed
 video.onratechange = () => {
   speedControls.value = video.playbackRate.toFixed(2);

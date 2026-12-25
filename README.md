@@ -48,6 +48,7 @@ The following keyboard shortcuts are supported:
 |                      <kbd>D</kbd>                      | Speed up by 0.1x      |
 |           <kbd>Z</kbd><br><kbd>&larr;</kbd>            | Rewind 10 seconds     |
 |           <kbd>X</kbd><br><kbd>&rarr;</kbd>            | Forward 10 seconds    |
+|             <kbd>,</kbd><br><kbd>.</kbd>             | Previous/next frame (pauses the video) |
 |         <kbd>&uarr;</kbd><br><kbd>&darr;</kbd>         | Volume up/down        |
 |                      <kbd>M</kbd>                      | Toggle mute           |
 |                      <kbd>R</kbd>                      | Reset default speed   |
