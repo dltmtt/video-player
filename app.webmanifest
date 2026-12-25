@@ -11,6 +11,9 @@
         "video/mp2t": [".ts"],
         "video/mp4": [".mp4"],
         "video/mpeg": [".mpeg"],
+        "video/quicktime": [".mov"],
+        "video/x-m4v": [".m4v"],
+        "video/x-matroska": [".mkv"],
         "video/ogg": [".ogv"],
         "video/webm": [".webm"]
       },
