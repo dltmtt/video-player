@@ -5,6 +5,7 @@ import "./files.js";
 import "./playlists.js";
 import "./gestures.js";
 import "./keyboard.js";
+import "./media-session.js";
 import "./playback.js";
 import "./progress.js";
 import "./seek-preview.js";

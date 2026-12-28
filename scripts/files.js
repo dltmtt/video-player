@@ -12,8 +12,7 @@ import {
   videoPicker,
   continueWatchingSection,
 } from "./dom.js";
-import { openFiles, openFolder, playEpisode } from "./playlists.js";
-import { forward, replay } from "./playback.js";
+import { openFiles, openFolder } from "./playlists.js";
 import { saveProgress } from "./progress.js";
 import { hideSeekPreview } from "./seek-preview.js";
 import { state } from "./state.js";
@@ -137,7 +136,7 @@ export async function openVideo(fileHandle, playlist = null) {
   video.src = URL.createObjectURL(file);
 
   fileName.textContent = name;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: name });
+  document.title = `${name} — Video player`;
   hideSeekPreview();
   previewVideo.src = video.src;
   restoreSubtitles();
@@ -155,24 +154,6 @@ export async function openVideo(fileHandle, playlist = null) {
   function showPlayer() {
     dragPanel.hidden = true;
     player.hidden = false;
-  }
-}
-
-// Bind the global media controls to the video. In a folder, the track buttons
-// switch videos; otherwise, like the slide ones, they skip
-const mediaActions = {
-  seekbackward: replay,
-  seekforward: forward,
-  previousslide: replay,
-  nextslide: forward,
-  previoustrack: () => (state.currentVideo?.playlist ? playEpisode(-1) : replay()),
-  nexttrack: () => (state.currentVideo?.playlist ? playEpisode(1) : forward()),
-};
-for (const [action, handler] of Object.entries(mediaActions)) {
-  try {
-    navigator.mediaSession.setActionHandler(action, handler);
-  } catch {
-    // Some browsers throw on actions they don't know about
   }
 }
 
