@@ -1,4 +1,5 @@
 {
+  "background_color": "#17181c",
   "categories": ["productivity"],
   "description": "Player for local videos with keyboard shortcuts.",
   "display": "standalone",
@@ -30,40 +31,66 @@
   ],
   "id": "/?utm_source=pwa",
   "name": "Video player",
-  "orientation": "landscape",
+  "scope": "/",
   "screenshots": [
     {
       "form_factor": "wide",
       "label": "Selection screen (light)",
-      "platform": "macos",
-      "sizes": "2316x1780",
+      "sizes": "2560x1600",
       "src": "images/screenshots/selection_screen_light.png",
       "type": "image/png"
     },
     {
       "form_factor": "wide",
       "label": "Selection screen (dark)",
-      "platform": "macos",
-      "sizes": "2316x1780",
+      "sizes": "2560x1600",
       "src": "images/screenshots/selection_screen_dark.png",
       "type": "image/png"
     },
     {
       "form_factor": "wide",
       "label": "Video screen (light)",
-      "platform": "macos",
-      "sizes": "2316x1780",
+      "sizes": "2560x1600",
       "src": "images/screenshots/video_screen_light.png",
       "type": "image/png"
     },
     {
       "form_factor": "wide",
       "label": "Video screen (dark)",
-      "platform": "macos",
-      "sizes": "2316x1780",
+      "sizes": "2560x1600",
       "src": "images/screenshots/video_screen_dark.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "narrow",
+      "label": "Selection screen (light)",
+      "sizes": "780x1688",
+      "src": "images/screenshots/selection_screen_narrow_light.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "narrow",
+      "label": "Selection screen (dark)",
+      "sizes": "780x1688",
+      "src": "images/screenshots/selection_screen_narrow_dark.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "narrow",
+      "label": "Video screen (light)",
+      "sizes": "780x1688",
+      "src": "images/screenshots/video_screen_narrow_light.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "narrow",
+      "label": "Video screen (dark)",
+      "sizes": "780x1688",
+      "src": "images/screenshots/video_screen_narrow_dark.png",
       "type": "image/png"
     }
   ],
-  "start_url": "/?utm_source=pwa"
+  "short_name": "Video player",
+  "start_url": "/?utm_source=pwa",
+  "theme_color": "#17181c"
 }
