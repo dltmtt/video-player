@@ -12,7 +12,8 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Volume and playback speed (0.1x to 16x) controls, with the volume remembered
 - Picture-in-Picture and zoom to fill the screen
 - [Keyboard shortcuts](#keyboard-shortcuts)
-- Global Media Controls integration
+- Global Media Controls & OS Now Playing integration (artwork, scrubbing, and video name in the window title)
+- Keeps the screen awake while playing
 - Controls and pointer hide automatically in fullscreen; pin the controls to keep them on screen
 - Click the video to play/pause and double-click it for fullscreen (on touch screens, tap or double-tap its center)
 - Double-tap the left or right side of the video to skip 10 seconds on touch screens
