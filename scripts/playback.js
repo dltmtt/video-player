@@ -167,3 +167,57 @@ export function togglePictureInPicture() {
     video.requestPictureInPicture();
   }
 }
+
+// Screen Wake Lock
+let wakeLock = null;
+let wakeLockPending = false;
+
+async function requestWakeLock() {
+  if (
+    !("wakeLock" in navigator) ||
+    wakeLock ||
+    wakeLockPending ||
+    video.paused ||
+    video.ended ||
+    document.visibilityState !== "visible"
+  ) {
+    return;
+  }
+
+  wakeLockPending = true;
+  try {
+    const sentinel = await navigator.wakeLock.request("screen");
+    if (video.paused || video.ended || document.visibilityState !== "visible") {
+      await sentinel.release();
+      return;
+    }
+    wakeLock = sentinel;
+    sentinel.addEventListener("release", () => {
+      if (wakeLock === sentinel) wakeLock = null;
+    });
+  } catch {
+    // Low battery mode or browser policy may deny wake locks
+  } finally {
+    wakeLockPending = false;
+  }
+}
+
+async function releaseWakeLock() {
+  const sentinel = wakeLock;
+  wakeLock = null;
+  try {
+    await sentinel?.release();
+  } catch {
+    // Already released
+  }
+}
+
+video.addEventListener("play", requestWakeLock);
+video.addEventListener("pause", releaseWakeLock);
+video.addEventListener("ended", releaseWakeLock);
+video.addEventListener("emptied", releaseWakeLock);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !video.paused && !video.ended) {
+    requestWakeLock();
+  }
+});
