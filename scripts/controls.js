@@ -38,6 +38,12 @@ function toggleControlsPin() {
   setControlsPinned(pinned);
   const to = getComputedStyle(videoScreen).marginBottom;
 
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    refreshSubtitles();
+    showControls();
+    return;
+  }
+
   const animation = videoScreen.animate([{ marginBottom: from }, { marginBottom: to }], {
     duration: 250,
     easing: "ease-in-out",

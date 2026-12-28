@@ -46,25 +46,26 @@
 
   <script type="module" src="scripts/main.js"></script>
 
-  <div class="droppable" id="drag-panel" data-loading>
-    <span id="message">Drag and drop a video</span>
-    <div id="pickers">
-      <button type="button" id="file-picker">Choose file</button>
-      <button type="button" id="folder-picker" hidden>Choose folder</button>
+  <main>
+    <div class="droppable" id="drag-panel" data-loading>
+      <h1 id="message" aria-live="polite">Drag and drop a video</h1>
+      <div id="pickers">
+        <button type="button" id="file-picker">Choose file</button>
+        <button type="button" id="folder-picker" hidden>Choose folder</button>
+      </div>
+      <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
+      <section
+        id="continue-watching"
+        aria-labelledby="continue-watching-title"
+        hidden
+      >
+        <h2 id="continue-watching-title">Continue watching</h2>
+        <ul id="continue-watching-list" role="list"></ul>
+      </section>
     </div>
-    <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
-    <section
-      id="continue-watching"
-      aria-labelledby="continue-watching-title"
-      hidden
-    >
-      <h2 id="continue-watching-title">Continue watching</h2>
-      <ul id="continue-watching-list"></ul>
-    </section>
-  </div>
-  <div id="drop-overlay" hidden></div>
+    <div id="drop-overlay" hidden></div>
 
-  <div class="droppable" id="player" hidden>
+    <div class="droppable" id="player" hidden>
     <div id="screen">
       <video id="video" playsinline></video>
       <div
@@ -102,7 +103,6 @@
         aria-label="Toggle play/pause"
         class="material-symbols-rounded"
         id="play-btn"
-        tabindex="0"
         title="Play/pause (Space)"
       >
         play_arrow
@@ -311,4 +311,5 @@
       </section>
     </dialog>
   </div>
+  </main>
 </html>

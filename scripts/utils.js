@@ -2,10 +2,29 @@ export function clamp(min, value, max) {
   return Math.min(Math.max(value, min), max);
 }
 
+const durationFormat =
+  "DurationFormat" in Intl
+    ? new Intl.DurationFormat("en", {
+        style: "digital",
+        hours: "numeric",
+        hoursDisplay: "auto",
+        minutes: "2-digit",
+        seconds: "2-digit",
+      })
+    : null;
+
 // Convert seconds to time in format (h:)mm:ss
-// Use https://tc39.es/proposal-temporal/docs/duration.html when available
 export function secondsToTime(seconds) {
-  return new Date(seconds * 1000).toISOString().substring(seconds >= 3600 ? 12 : 14, 19);
+  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (durationFormat) {
+    return durationFormat.format({ hours, minutes, seconds: secs });
+  }
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(secs).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
 export function millisecondsToTimeOfDay(milliseconds) {

@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light dark;
+
   /* Light theme */
   --light: hsl(var(--hue) var(--saturation) var(--lightness));
   --text1-light: hsl(var(--hue) var(--saturation) 10%);
@@ -7,8 +9,7 @@
   --surface2-light: hsl(var(--hue) 20% 99%);
   --surface3-light: hsl(var(--hue) 20% 92%);
   --surface4-light: hsl(var(--hue) 20% 85%);
-  --surface-shadow-light: var(--hue) 10% 20%;
-  --shadow-strength-light: 2%;
+  --shadow-light: hsl(var(--hue) 10% 20% / 17%);
 
   /* Dark theme */
   --dark: hsl(
@@ -20,32 +21,16 @@
   --surface2-dark: hsl(var(--hue) 10% 15%);
   --surface3-dark: hsl(var(--hue) 5% 20%);
   --surface4-dark: hsl(var(--hue) 5% 25%);
-  --surface-shadow-dark: var(--hue) 50% 3%;
-  --shadow-strength-dark: 80%;
+  --shadow-dark: hsl(var(--hue) 50% 3% / 95%);
+
+  --main-color: light-dark(var(--light), var(--dark));
+  --text1: light-dark(var(--text1-light), var(--text1-dark));
+  --text2: light-dark(var(--text2-light), var(--text2-dark));
+  --surface1: light-dark(var(--surface1-light), var(--surface1-dark));
+  --surface2: light-dark(var(--surface2-light), var(--surface2-dark));
+  --surface3: light-dark(var(--surface3-light), var(--surface3-dark));
+  --surface4: light-dark(var(--surface4-light), var(--surface4-dark));
+  --surface-shadow: light-dark(var(--shadow-light), var(--shadow-dark));
 
   accent-color: var(--main-color);
-
-  @media (prefers-color-scheme: light) {
-    --main-color: var(--light);
-    --text1: var(--text1-light);
-    --text2: var(--text2-light);
-    --surface1: var(--surface1-light);
-    --surface2: var(--surface2-light);
-    --surface3: var(--surface3-light);
-    --surface4: var(--surface4-light);
-    --surface-shadow: var(--surface-shadow-light);
-    --shadow-strength: var(--shadow-strength-light);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    --main-color: var(--dark);
-    --text1: var(--text1-dark);
-    --text2: var(--text2-dark);
-    --surface1: var(--surface1-dark);
-    --surface2: var(--surface2-dark);
-    --surface3: var(--surface3-dark);
-    --surface4: var(--surface4-dark);
-    --surface-shadow: var(--surface-shadow-dark);
-    --shadow-strength: var(--shadow-strength-dark);
-  }
 }

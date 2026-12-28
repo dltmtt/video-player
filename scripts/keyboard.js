@@ -111,14 +111,74 @@ document.addEventListener("keydown", (e) => {
 });
 
 // LIST OF SHORTCUTS
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+    return false;
+  }
+  const probe = document.createElement("div");
+  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = "none";
+  supportsDisplayTransition = getComputedStyle(probe).display === "block";
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.("overlay", "auto")) && canTransitionDisplay();
+}
+
+async function closeHelp() {
+  if (!help.open) return;
+  if (!supportsTopLayerExit()) {
+    help.setAttribute("data-closing", "");
+    const animations = help.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((animation) => animation.finished)),
+        new Promise((resolve) => setTimeout(resolve, 2000)),
+      ]);
+    }
+    if (!help.hasAttribute("data-closing")) return;
+    help.removeAttribute("data-closing");
+  }
+  help.close();
+}
+
 function toggleHelp() {
   if (help.open) {
-    help.close();
+    closeHelp();
   } else {
+    help.removeAttribute("data-closing");
     help.showModal();
     // Rather than the close button, which would look highlighted
     help.focus();
   }
 }
 
-helpCloseBtn.onclick = () => help.close();
+helpCloseBtn.onclick = closeHelp;
+
+// Route Esc / native cancel through the animated exit fallback when needed
+help.addEventListener("cancel", (e) => {
+  if (!supportsTopLayerExit()) {
+    e.preventDefault();
+    closeHelp();
+  }
+});
+
+// Fallback for Safari, which doesn't support closedby="any" yet
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  help.addEventListener("click", (e) => {
+    if (e.target !== help) return;
+    const rect = help.getBoundingClientRect();
+    const inside =
+      rect.top <= e.clientY &&
+      e.clientY <= rect.bottom &&
+      rect.left <= e.clientX &&
+      e.clientX <= rect.right;
+    if (!inside) closeHelp();
+  });
+}

@@ -144,7 +144,8 @@ export async function openVideo(fileHandle, playlist = null) {
   // If the fonts are not loaded in 100ms, show the player anyway
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   Promise.race([document.fonts.ready, wait(100)]).then(() => {
-    if (document.startViewTransition) {
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !reduceMotion) {
       document.startViewTransition(showPlayer);
     } else {
       showPlayer();
