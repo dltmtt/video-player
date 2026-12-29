@@ -20,6 +20,13 @@ Tempo is a fast, private PWA and browser extension for watching lectures, course
 
 > Saved progress, subtitles, sync delays, and continue watching entries are stored locally in your browser only. When a video ends, it starts over next time and leaves the continue watching list. Entries not opened for 30 days are cleaned up automatically.
 
+## Screenshots
+
+![Selection screen (light)](/images/screenshots/selection_screen_light.png)
+![Selection screen (dark)](/images/screenshots/selection_screen_dark.png)
+![Video screen (light)](/images/screenshots/video_screen_light.png)
+![Video screen (dark)](/images/screenshots/video_screen_dark.png)
+
 ## Versioning & Changelog
 
 Starting with version **2.0.0**, this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). See [CHANGELOG.md](CHANGELOG.md) for release notes and history.
