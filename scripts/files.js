@@ -5,8 +5,7 @@ import {
   fileName,
   filePicker,
   message,
-  mobileFileName,
-  mobileOpenBtn,
+  openBtn,
   player,
   previewVideo,
   video,
@@ -107,7 +106,7 @@ export async function pickVideoFiles() {
 }
 
 filePicker.addEventListener("click", pickVideoFiles);
-mobileOpenBtn.addEventListener("click", pickVideoFiles);
+openBtn.addEventListener("click", pickVideoFiles);
 
 videoPicker.addEventListener("change", () => {
   if (videoPicker.files.length > 0) openFiles([...videoPicker.files]);
@@ -136,7 +135,6 @@ export async function openVideo(fileHandle, playlist = null) {
   video.src = URL.createObjectURL(file);
 
   fileName.textContent = name;
-  mobileFileName.textContent = name;
   document.title = `${name} — Tempo`;
   hideSeekPreview();
   previewVideo.src = video.src;

@@ -1,5 +1,5 @@
 import { preferences } from "./config.js";
-import { help, helpCloseBtn, mobileHelpBtn, player, video } from "./dom.js";
+import { help, helpBtn, helpCloseBtn, player, startHelpBtn, video } from "./dom.js";
 import {
   forward,
   isHoldSpeedActive,
@@ -41,19 +41,20 @@ document.addEventListener("keyup", (e) => {
 document.addEventListener("keydown", (e) => {
   // Leave the browser's and the system's shortcuts alone
   if (e.ctrlKey || e.altKey || e.metaKey) return;
-  // The start screen keeps the native behavior, to navigate the continue watching list
-  if (player.hidden) return;
 
   // The same with Caps Lock on
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 
   // Shift is needed for it on most keyboards, so it comes before the Shift shortcuts
-  if (key === "?") {
+  if (key === "?" && document.activeElement.tagName !== "INPUT") {
     toggleHelp();
     return;
   }
   // The list of shortcuts handles its own keys, like Esc to close it
   if (help.open) return;
+
+  // The start screen keeps native behavior for navigating continue watching
+  if (player.hidden) return;
 
   // Let inputs handle their own typing, arrows, and Enter (Esc still closes popovers)
   if (document.activeElement.tagName === "INPUT" && key !== "Escape") return;
@@ -191,7 +192,8 @@ function toggleHelp() {
 }
 
 helpCloseBtn.onclick = closeHelp;
-mobileHelpBtn.onclick = toggleHelp;
+helpBtn.onclick = toggleHelp;
+startHelpBtn?.addEventListener("click", toggleHelp);
 
 // Route Esc / native cancel through the animated exit fallback when needed
 help.addEventListener("cancel", (e) => {

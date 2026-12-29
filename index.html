@@ -94,33 +94,32 @@
     <div class="droppable" id="player" hidden>
     <div id="screen">
       <video id="video" playsinline></video>
-      <div id="mobile-top-bar">
+      <div id="top-bar">
         <button
           type="button"
           aria-label="Open video"
           class="material-symbols-rounded"
-          id="mobile-open-btn"
+          id="open-btn"
           title="Open video"
         >
           folder_open
         </button>
-        <span id="mobile-file-name"></span>
-        <button
-          type="button"
-          aria-label="Toggle zoom"
-          aria-pressed="false"
-          class="material-symbols-rounded"
-          id="mobile-zoom-btn"
-          title="Toggle zoom"
-        >
-          zoom_out_map
+        <button type="button" id="title-btn" aria-label="Current video" disabled>
+          <span id="file-name"></span>
+          <span id="playlist-badge" class="mono" hidden></span>
+          <span
+            id="playlist-chevron"
+            class="material-symbols-rounded"
+            aria-hidden="true"
+            hidden
+          >expand_more</span>
         </button>
         <button
           type="button"
-          aria-label="Controls and gestures"
+          aria-label="Controls and shortcuts"
           class="material-symbols-rounded"
-          id="mobile-help-btn"
-          title="Controls and gestures"
+          id="help-btn"
+          title="Keyboard shortcuts &amp; gestures (?)"
         >
           help
         </button>
@@ -252,9 +251,6 @@
         <time role="timer" id="time-indicator">00:00</time>
         <time role="timer" id="duration-or-finish-at"></time>
       </button>
-      <div id="file-name-container">
-        <span id="file-name"></span>
-      </div>
 
       <div id="speed-control">
         <button
@@ -344,6 +340,36 @@
       >
         keep
       </button>
+      <div id="more-control">
+        <button
+          type="button"
+          id="more-btn"
+          popovertarget="more-popup"
+          class="material-symbols-rounded"
+          aria-label="More controls"
+          title="More controls"
+        >
+          more_vert
+        </button>
+        <div id="more-popup" popover="auto" aria-label="More controls">
+          <button type="button" id="more-replay-btn" class="more-item">
+            <span class="material-symbols-rounded" aria-hidden="true">replay_10</span>
+            <span>Rewind 10s</span>
+          </button>
+          <button type="button" id="more-forward-btn" class="more-item">
+            <span class="material-symbols-rounded" aria-hidden="true">forward_10</span>
+            <span>Forward 10s</span>
+          </button>
+          <button type="button" id="more-zoom-btn" class="more-item" aria-pressed="false">
+            <span class="material-symbols-rounded" aria-hidden="true">zoom_out_map</span>
+            <span id="more-zoom-label">Zoom to fill</span>
+          </button>
+          <button type="button" id="more-pip-btn" class="more-item" aria-pressed="false">
+            <span class="material-symbols-rounded" aria-hidden="true">picture_in_picture_alt</span>
+            <span>Picture-in-Picture</span>
+          </button>
+        </div>
+      </div>
       <button
         type="button"
         aria-label="Toggle fullscreen"
@@ -355,6 +381,7 @@
       </button>
     </div>
     <input type="file" id="subtitle-picker" accept=".vtt,.srt" hidden />
+  </div>
 
     <dialog id="help" aria-labelledby="help-title" closedby="any" tabindex="-1">
       <h2 id="help-title">Keyboard shortcuts</h2>
@@ -439,6 +466,5 @@
         </dl>
       </section>
     </dialog>
-  </div>
   </main>
 </html>
