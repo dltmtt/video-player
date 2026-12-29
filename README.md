@@ -9,11 +9,12 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Open a folder to watch its videos in order, like episodes: the next one starts after a short countdown, subtitles named like the videos are loaded automatically, and reopening the folder resumes where you left off (Chromium browsers only)
 - Drop or choose several videos at once to play them in the same way, one after the other, each with the subtitles named like it
 - Frame preview and time when hovering over the seek bar
-- Volume (with audio boost up to 300%) and playback speed (0.1x to 16x) controls, with the volume remembered
+- Volume (with audio boost up to 300%) and playback speed (0.1x to 16x) popover with presets and custom stepper, with the volume remembered
 - Picture-in-Picture and zoom to fill the screen
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - Global Media Controls & OS Now Playing integration (artwork, scrubbing, and video name in the window title)
 - Keeps the screen awake while playing
+- On-screen HUD status pills for speed, volume, zoom, subtitles, and frame stepping
 - Controls and pointer hide automatically in fullscreen; pin the controls to keep them on screen
 - Click the video to play/pause and double-click it for fullscreen (on touch screens, tap or double-tap its center)
 - Hold <kbd>Space</kbd> or press and hold the video for temporary 2× speed

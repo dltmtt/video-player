@@ -2,12 +2,12 @@
   "manifest_version": 3,
   "name": "Player for local videos",
   "short_name": "Video player",
-  "description": "Player for local videos with light/dark theme, keyboard shortcuts, progress retrieval and more.",
+  "description": "Player for local videos with subtitles, playlists, audio boost up to 300%, speed controls, keyboard shortcuts, and touch gestures.",
   "author": {
     "email": "deltonmatteo@gmail.com"
   },
   "homepage_url": "https://github.com/dltmtt/video-player",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "offline_enabled": true,
   "background": {
     "service_worker": "service-worker.js"
