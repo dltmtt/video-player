@@ -14,6 +14,8 @@ import {
 
 // CONTROLS VISIBILITY
 let controlsHideTimeout;
+let expandHoverTimeout;
+let suppressHoverExpand = false;
 
 // In fullscreen, the controls hide after a moment without activity (see the CSS)
 for (const event of ["pointermove", "pointerdown", "keydown"]) {
@@ -28,6 +30,8 @@ video.addEventListener("pause", showControls);
 video.addEventListener("emptied", () => setControlsExpanded(false));
 
 function setControlsExpanded(expanded) {
+  clearTimeout(expandHoverTimeout);
+  expandHoverTimeout = undefined;
   if (expanded) {
     controls.dataset.expanded = "true";
   } else {
@@ -40,8 +44,34 @@ function setControlsExpanded(expanded) {
   expandControlsBtn.title = label;
 }
 
+expandControlsBtn.addEventListener("pointerenter", (e) => {
+  if (e.pointerType !== "mouse" || suppressHoverExpand) return;
+  setControlsExpanded(true);
+  showControls();
+});
+
+expandControlsBtn.addEventListener("pointerleave", () => {
+  suppressHoverExpand = false;
+});
+
+controls.addEventListener("pointerenter", () => {
+  clearTimeout(expandHoverTimeout);
+  expandHoverTimeout = undefined;
+});
+
+controls.addEventListener("pointerleave", (e) => {
+  suppressHoverExpand = false;
+  if (e.pointerType !== "mouse" || controls.dataset.expanded !== "true") return;
+  expandHoverTimeout = setTimeout(() => {
+    expandHoverTimeout = undefined;
+    setControlsExpanded(false);
+  }, 220);
+});
+
 expandControlsBtn.addEventListener("click", () => {
-  setControlsExpanded(!("expanded" in controls.dataset));
+  const willExpand = !("expanded" in controls.dataset);
+  suppressHoverExpand = !willExpand;
+  setControlsExpanded(willExpand);
   showControls();
 });
 

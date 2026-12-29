@@ -1756,6 +1756,21 @@ video::cue {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      order: 1;
+      margin-inline-start: auto;
+    }
+
+    #speed-control {
+      order: 2;
+      margin-inline-start: 0;
+    }
+
+    #subtitles-btn {
+      order: 3;
+    }
+
+    #fullscreen-btn {
+      order: 6;
     }
 
     &:not([data-expanded="true"]) :is(#replay-btn, #forward-btn, #zoom-btn, #pip-btn) {
@@ -1774,8 +1789,20 @@ video::cue {
         display: none !important;
       }
 
+      #replay-btn {
+        order: 2;
+      }
+
+      #forward-btn {
+        order: 3;
+      }
+
       #zoom-btn {
-        margin-inline-start: auto;
+        order: 4;
+      }
+
+      #pip-btn {
+        order: 5;
       }
 
       @media (prefers-reduced-motion: no-preference) {
@@ -1868,6 +1895,35 @@ video::cue {
       display: none !important;
     }
 
+    #controls #expand-controls-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      order: 1;
+      margin-inline-start: auto;
+    }
+
+    #speed-control {
+      order: 2;
+      margin-inline-start: 0;
+    }
+
+    #subtitles-btn {
+      order: 3;
+    }
+
+    #zoom-btn {
+      order: 4;
+    }
+
+    #pip-btn {
+      order: 5;
+    }
+
+    #fullscreen-btn {
+      order: 6;
+    }
+
     #controls:not([data-expanded="true"]) :is(#zoom-btn, #pip-btn) {
       display: none !important;
     }
@@ -1877,21 +1933,11 @@ video::cue {
         display: none !important;
       }
 
-      #zoom-btn {
-        margin-inline-start: auto;
-      }
-
       @media (prefers-reduced-motion: no-preference) {
         :is(#zoom-btn, #pip-btn) {
           animation: control-reveal 0.16s ease-out;
         }
       }
-    }
-
-    #controls #expand-controls-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     #time-indicator-toggle {
