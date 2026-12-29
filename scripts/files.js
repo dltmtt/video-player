@@ -12,6 +12,7 @@ import {
   videoPicker,
 } from "./dom.js";
 import { refreshContinueWatching } from "./continue-watching.js";
+import { hideHud } from "./feedback.js";
 import { stopHoldSpeed } from "./playback.js";
 import { openFiles, openFolder } from "./playlists.js";
 import { saveProgress } from "./progress.js";
@@ -111,7 +112,11 @@ filePicker.addEventListener("click", pickVideoFiles);
 backBtn.addEventListener("click", closeVideo);
 
 videoPicker.addEventListener("change", () => {
-  if (videoPicker.files.length > 0) openFiles([...videoPicker.files]);
+  if (videoPicker.files.length > 0) {
+    const files = [...videoPicker.files];
+    videoPicker.value = "";
+    openFiles(files);
+  }
 });
 
 // FILE HANDLING
@@ -157,6 +162,7 @@ export async function openVideo(fileHandle, playlist = null) {
 
 export async function closeVideo() {
   stopHoldSpeed();
+  hideHud();
 
   if (document.fullscreenElement) {
     await document.exitFullscreen().catch(() => {});

@@ -3,6 +3,8 @@ import { themeSwitcher } from "./dom.js";
 // Three-state color-scheme selector: Auto (follow system), Light, or Dark
 const STORAGE_KEY = "tempo-color-scheme";
 const meta = document.querySelector('meta[name="color-scheme"]');
+const lightThemeMeta = document.querySelector("#theme-color-light");
+const darkThemeMeta = document.querySelector("#theme-color-dark");
 
 function getStoredMode() {
   try {
@@ -15,6 +17,15 @@ function getStoredMode() {
 
 function applyMode(mode) {
   meta.content = mode === "auto" ? "light dark" : mode;
+  if (lightThemeMeta && darkThemeMeta) {
+    if (mode === "auto") {
+      lightThemeMeta.media = "(prefers-color-scheme: light)";
+      darkThemeMeta.media = "(prefers-color-scheme: dark)";
+    } else {
+      lightThemeMeta.media = mode === "light" ? "all" : "not all";
+      darkThemeMeta.media = mode === "dark" ? "all" : "not all";
+    }
+  }
   updateButtons(mode);
 }
 

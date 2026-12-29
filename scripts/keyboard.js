@@ -1,5 +1,5 @@
 import { preferences } from "./config.js";
-import { help, helpBtn, helpCloseBtn, player, startHelpBtn, video } from "./dom.js";
+import { help, helpBtn, helpCloseBtn, player, startHelpBtn, video, whatsNewDialog } from "./dom.js";
 import { showHud } from "./feedback.js";
 import { secondsToTime, setupDialog } from "./utils.js";
 import {
@@ -46,6 +46,9 @@ document.addEventListener("keydown", (e) => {
 
   // The same with Caps Lock on
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+
+  // Don't stack shortcuts on top of the What's New dialog
+  if (whatsNewDialog.open) return;
 
   // Shift is needed for it on most keyboards, so it comes before the Shift shortcuts
   if (key === "?" && document.activeElement.tagName !== "INPUT") {

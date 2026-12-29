@@ -294,8 +294,8 @@ function cancelCountdown() {
 
 upNextPlay.onclick = () => playEpisode(1);
 upNextCancel.onclick = cancelCountdown;
-// Watching this video again, or opening another one, cancels it too
-for (const event of ["play", "seeking", "loadstart"]) {
+// Watching this video again, closing it, or opening another one cancels it too
+for (const event of ["play", "seeking", "loadstart", "emptied"]) {
   video.addEventListener(event, cancelCountdown);
 }
 
