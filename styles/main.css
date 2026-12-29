@@ -1214,13 +1214,19 @@ dialog {
     inline-size: var(--thumb-size);
     border-radius: 50%;
     background-color: currentcolor;
-    transition: box-shadow var(--duration);
+    transition:
+      box-shadow var(--duration),
+      opacity 0.12s ease-out;
 
     &:is(:hover, :focus-visible) {
       margin: 0;
       box-shadow: 0 0 0 0.5em
         var(--surface-shadow);
     }
+  }
+
+  &[data-skipping="true"]::-webkit-slider-thumb {
+    opacity: 0;
   }
 }
 
@@ -1259,19 +1265,27 @@ dialog {
 
 #controls #seek-skip-badge {
   position: absolute;
-  inset-block-end: calc(100% + 0.625rem);
-  translate: -50% 0;
-  block-size: auto;
-  padding: 0.25rem 0.625rem;
+  inset-block-start: 0;
+  translate: -50% -50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 1.375rem;
+  padding-inline: 0.4375rem;
   border-radius: var(--radius-pill);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
   white-space: nowrap;
-  color: var(--overlay-text);
-  background-color: var(--overlay-bg);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 2px 10px var(--surface-shadow);
+  color: var(--surface2);
+  background-color: var(--text2);
+  box-shadow: 0 1px 6px var(--surface-shadow);
   pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     transition: left 0.14s ease-out;

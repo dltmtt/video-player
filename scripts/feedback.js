@@ -44,10 +44,27 @@ export function showFeedback(icon, horizontalPosition = 1 / 2) {
   };
 }
 
-// Show accumulating skip seconds right above the seek bar thumb + subtle side chevrons
+export function hideSkipFeedback() {
+  clearTimeout(skipTimeout);
+  skipTimeout = undefined;
+  skipAnimation?.cancel();
+  skipBadgeAnimation?.cancel();
+  skipAnimation = undefined;
+  skipBadgeAnimation = undefined;
+  skipFeedback.hidden = true;
+  seekSkipBadge.hidden = true;
+  skipFeedback.style.opacity = "";
+  seekSkipBadge.style.opacity = "";
+  delete progressBar.dataset.skipping;
+  skipDirection = 0;
+  skipAccumulated = 0;
+}
+
+// Morph the seek bar thumb into an accumulating skip-seconds pill + subtle side chevrons
 export function showSkipFeedback(deltaSeconds) {
   const direction = deltaSeconds < 0 ? -1 : 1;
-  const nowVisible = !seekSkipBadge.hidden || !skipFeedback.hidden;
+  const wasHidden = seekSkipBadge.hidden;
+  const nowVisible = !wasHidden || !skipFeedback.hidden;
 
   if (nowVisible && skipDirection === direction) {
     skipAccumulated += deltaSeconds;
@@ -68,9 +85,10 @@ export function showSkipFeedback(deltaSeconds) {
   void skipFeedback.offsetWidth;
   skipFeedback.classList.add("skip-pulse");
 
-  // Position accumulating seconds badge directly above the seek bar thumb
+  // Hide the native circular thumb and show the accumulating pill centered on the track
+  progressBar.dataset.skipping = "true";
   seekSkipBadge.textContent =
-    direction < 0 ? `« −${Math.abs(skipAccumulated)}s` : `+${Math.abs(skipAccumulated)}s »`;
+    direction < 0 ? `−${Math.abs(skipAccumulated)}s` : `+${Math.abs(skipAccumulated)}s`;
   seekSkipBadge.hidden = false;
 
   const rect = progressBar.getBoundingClientRect();
@@ -81,7 +99,7 @@ export function showSkipFeedback(deltaSeconds) {
       : 0;
   const thumbX = thumbSize / 2 + ratio * Math.max(0, rect.width - thumbSize);
   const half = seekSkipBadge.offsetWidth / 2;
-  seekSkipBadge.style.left = `${clamp(half + 4, thumbX, Math.max(half + 4, rect.width - half - 4))}px`;
+  seekSkipBadge.style.left = `${clamp(half + 2, thumbX, Math.max(half + 2, rect.width - half - 2))}px`;
 
   clearTimeout(skipTimeout);
   skipAnimation?.cancel();
@@ -89,26 +107,33 @@ export function showSkipFeedback(deltaSeconds) {
   skipFeedback.style.opacity = "1";
   seekSkipBadge.style.opacity = "1";
 
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (wasHidden && !reduceMotion) {
+    skipBadgeAnimation = seekSkipBadge.animate(
+      [
+        { opacity: 0, scale: "0.5 0.85" },
+        { opacity: 1, scale: "1 1" },
+      ],
+      { duration: 130, easing: "ease-out" },
+    );
+  }
+
   skipTimeout = setTimeout(() => {
     skipTimeout = undefined;
     skipAnimation = skipFeedback.animate(
       [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 220, easing: "ease-out" },
+      { duration: 180, easing: "ease-out" },
     );
     skipBadgeAnimation = seekSkipBadge.animate(
-      [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 220, easing: "ease-out" },
+      reduceMotion
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { opacity: 1, scale: "1 1" },
+            { opacity: 0, scale: "0.5 0.85" },
+          ],
+      { duration: 160, easing: "ease-in" },
     );
-    skipBadgeAnimation.onfinish = () => {
-      skipAnimation = undefined;
-      skipBadgeAnimation = undefined;
-      skipFeedback.hidden = true;
-      seekSkipBadge.hidden = true;
-      skipFeedback.style.opacity = "";
-      seekSkipBadge.style.opacity = "";
-      skipDirection = 0;
-      skipAccumulated = 0;
-    };
+    skipBadgeAnimation.onfinish = hideSkipFeedback;
   }, 900);
 }
 

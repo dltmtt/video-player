@@ -12,7 +12,7 @@ import {
   videoPicker,
 } from "./dom.js";
 import { refreshContinueWatching } from "./continue-watching.js";
-import { hideHud } from "./feedback.js";
+import { hideHud, hideSkipFeedback } from "./feedback.js";
 import { stopHoldSpeed } from "./playback.js";
 import { openFiles, openFolder } from "./playlists.js";
 import { saveProgress } from "./progress.js";
@@ -163,6 +163,7 @@ export async function openVideo(fileHandle, playlist = null) {
 export async function closeVideo() {
   stopHoldSpeed();
   hideHud();
+  hideSkipFeedback();
 
   if (document.fullscreenElement) {
     await document.exitFullscreen().catch(() => {});
