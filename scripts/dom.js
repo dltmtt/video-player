@@ -21,6 +21,9 @@ export const folderPicker = document.querySelector("#folder-picker");
 export const videoPicker = document.querySelector("#video-picker");
 export const continueWatchingSection = document.querySelector("#continue-watching");
 export const continueWatchingList = document.querySelector("#continue-watching-list");
+export const whatsNewBtn = document.querySelector("#whats-new-btn");
+export const startHelpBtn = document.querySelector("#start-help-btn");
+export const themeBtn = document.querySelector("#theme-btn");
 
 export const player = document.querySelector("#player");
 export const playBtn = document.querySelector("#play-btn");

@@ -53,6 +53,15 @@ async function openEntry(entry) {
   }
 }
 
+function formatRemaining(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  if (hours > 0) return `${hours}h ${minutes}m left`;
+  if (minutes > 0) return `${minutes}m left`;
+  return `${total}s left`;
+}
+
 function createListItem(entry) {
   const item = document.createElement("li");
 
@@ -62,19 +71,42 @@ function createListItem(entry) {
   openBtn.title = entry.folder ? `${entry.folder.name} / ${entry.name}` : entry.name;
   openBtn.onclick = () => openEntry(entry);
 
+  const thumbWrap = document.createElement("div");
+  thumbWrap.className = "continue-thumb";
+
   const thumbnail = document.createElement("img");
   thumbnail.alt = "";
   if (entry.thumbnail) thumbnail.src = entry.thumbnail;
+  thumbWrap.append(thumbnail);
+
+  if (entry.duration > 0 && entry.time > 0 && entry.time < entry.duration) {
+    const remaining = document.createElement("span");
+    remaining.className = "continue-remaining mono";
+    remaining.textContent = formatRemaining(entry.duration - entry.time);
+    thumbWrap.append(remaining);
+  }
 
   // Empty for the next video of a folder, not played yet
   const progress = document.createElement("progress");
   progress.value = entry.time ?? 0;
   if (entry.duration) progress.max = entry.duration;
 
-  const name = document.createElement("span");
-  name.textContent = entry.name;
+  const meta = document.createElement("div");
+  meta.className = "continue-meta";
 
-  openBtn.append(thumbnail, progress, name);
+  if (entry.folder) {
+    const folder = document.createElement("span");
+    folder.className = "continue-folder";
+    folder.textContent = entry.folder.name;
+    meta.append(folder);
+  }
+
+  const name = document.createElement("span");
+  name.className = "continue-name";
+  name.textContent = entry.name;
+  meta.append(name);
+
+  openBtn.append(thumbWrap, progress, meta);
 
   const removeBtn = document.createElement("button");
   removeBtn.type = "button";

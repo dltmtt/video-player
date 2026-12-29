@@ -1,7 +1,7 @@
 {
   "background_color": "#17181c",
   "categories": ["productivity"],
-  "description": "Player for local videos with keyboard shortcuts.",
+  "description": "Fast, private video player for lectures, courses, and everyday videos.",
   "display": "standalone",
   "file_handlers": [
     {
@@ -30,7 +30,7 @@
     }
   ],
   "id": "/?utm_source=pwa",
-  "name": "Video player",
+  "name": "Tempo",
   "scope": "/",
   "screenshots": [
     {
@@ -90,7 +90,7 @@
       "type": "image/png"
     }
   ],
-  "short_name": "Video player",
+  "short_name": "Tempo",
   "start_url": "/?utm_source=pwa",
   "theme_color": "#17181c"
 }

@@ -7,12 +7,10 @@ import {
   message,
   mobileFileName,
   mobileOpenBtn,
-  pickers,
   player,
   previewVideo,
   video,
   videoPicker,
-  continueWatchingSection,
 } from "./dom.js";
 import { openFiles, openFolder } from "./playlists.js";
 import { saveProgress } from "./progress.js";
@@ -119,10 +117,7 @@ videoPicker.addEventListener("change", () => {
 // Opens a file or a file handle. The playlist is set when it comes with other
 // videos (see playlists.js)
 export async function openVideo(fileHandle, playlist = null) {
-  // Nothing happens when the player is already showing
   message.textContent = "Loading…";
-  pickers.remove();
-  continueWatchingSection.remove();
 
   const isHandle = "getFile" in fileHandle;
   const file = await toFile(fileHandle);
@@ -142,7 +137,7 @@ export async function openVideo(fileHandle, playlist = null) {
 
   fileName.textContent = name;
   mobileFileName.textContent = name;
-  document.title = `${name} — Video player`;
+  document.title = `${name} — Tempo`;
   hideSeekPreview();
   previewVideo.src = video.src;
   restoreSubtitles();

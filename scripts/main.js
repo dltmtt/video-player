@@ -10,6 +10,7 @@ import "./playback.js";
 import "./progress.js";
 import "./seek-preview.js";
 import "./subtitles.js";
+import "./theme.js";
 import "./timeline.js";
 import "./volume.js";
 

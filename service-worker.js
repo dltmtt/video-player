@@ -30,6 +30,8 @@ const staticResourcesToCache = [
   "./scripts/state.js",
   "./scripts/storage.js",
   "./scripts/subtitles.js",
+  "./scripts/theme-init.js",
+  "./scripts/theme.js",
   "./scripts/timeline.js",
   "./scripts/utils.js",
   "./scripts/volume.js",

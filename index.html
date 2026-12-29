@@ -4,20 +4,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta
     name="description"
-    content="Player for local videos with keyboard shortcuts."
+    content="Fast, private video player for lectures and videos with speed presets, audio boost, subtitles, playlists, and shortcuts."
   />
   <meta name="color-scheme" content="light dark" />
+  <script src="scripts/theme-init.js"></script>
   <meta name="theme-color" content="#dfe2ec" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#17181c" media="(prefers-color-scheme: dark)" />
 
   <link rel="canonical" href="https://local-video-player.vercel.app/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://local-video-player.vercel.app/" />
-  <meta property="og:site_name" content="Video player" />
-  <meta property="og:title" content="Player for local videos" />
+  <meta property="og:site_name" content="Tempo" />
+  <meta property="og:title" content="Tempo — Video Player" />
   <meta
     property="og:description"
-    content="Player for local videos with keyboard shortcuts, subtitles, playlists, and offline support."
+    content="Fast, private video player for lectures and videos with speed presets, audio boost, subtitles, playlists, and shortcuts."
   />
   <meta
     property="og:image"
@@ -27,11 +28,11 @@
   <meta property="og:image:height" content="630" />
   <meta
     property="og:image:alt"
-    content="Player for local videos showing the video player interface"
+    content="Tempo video player interface"
   />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <title>Player for local videos</title>
+  <title>Tempo — Video Player</title>
 
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" sizes="any" />
   <link rel="stylesheet" href="styles/main.css" />
@@ -48,10 +49,24 @@
 
   <main>
     <div class="droppable" id="drag-panel" data-loading>
-      <h1 id="message" aria-live="polite">Drag and drop a video</h1>
-      <div id="pickers">
-        <button type="button" id="file-picker">Choose file</button>
-        <button type="button" id="folder-picker" hidden>Choose folder</button>
+      <header id="brand">
+        <img src="icons/icon.svg" alt="" width="40" height="40" />
+        <h1>Tempo</h1>
+        <p id="tagline">Fast, private player for lectures and videos</p>
+      </header>
+      <div id="dropzone">
+        <p id="message" aria-live="polite">Drop a video, folder, or subtitles</p>
+        <div id="pickers">
+          <button type="button" id="file-picker">
+            <span class="material-symbols-rounded" aria-hidden="true">movie</span>
+            <span>Choose file</span>
+          </button>
+          <button type="button" id="folder-picker" hidden>
+            <span class="material-symbols-rounded" aria-hidden="true">folder_open</span>
+            <span>Choose folder</span>
+          </button>
+        </div>
+        <p id="start-hints">Offline · Stays on your device · Press <kbd>?</kbd> for shortcuts</p>
       </div>
       <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
       <section
@@ -62,6 +77,17 @@
         <h2 id="continue-watching-title">Continue watching</h2>
         <ul id="continue-watching-list" role="list"></ul>
       </section>
+      <footer id="start-footer">
+        <button type="button" id="whats-new-btn" class="mono">v2.0.0</button>
+        <button type="button" id="start-help-btn">
+          <span class="material-symbols-rounded" aria-hidden="true">keyboard</span>
+          <span>Shortcuts</span>
+        </button>
+        <button type="button" id="theme-btn" aria-label="Toggle theme">
+          <span class="material-symbols-rounded" aria-hidden="true">light_mode</span>
+          <span class="theme-label">Theme</span>
+        </button>
+      </footer>
     </div>
     <div id="drop-overlay" hidden></div>
 
