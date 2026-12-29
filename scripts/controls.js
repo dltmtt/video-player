@@ -14,6 +14,9 @@ import {
 
 // CONTROLS VISIBILITY
 let controlsHideTimeout;
+let expandHoverTimeout;
+let controlsExpandPinned = false;
+let suppressHoverExpand = false;
 
 // In fullscreen, the controls hide after a moment without activity (see the CSS)
 for (const event of ["pointermove", "pointerdown", "keydown"]) {
@@ -27,21 +30,72 @@ video.addEventListener("play", showControls);
 video.addEventListener("pause", showControls);
 video.addEventListener("emptied", () => setControlsExpanded(false));
 
-function setControlsExpanded(expanded) {
+function setControlsExpanded(expanded, { pinned = false } = {}) {
+  clearTimeout(expandHoverTimeout);
+  expandHoverTimeout = undefined;
+  controlsExpandPinned = expanded && pinned;
   if (expanded) {
     controls.dataset.expanded = "true";
   } else {
     delete controls.dataset.expanded;
   }
+  if (controlsExpandPinned) {
+    controls.dataset.expandedPinned = "true";
+  } else {
+    delete controls.dataset.expandedPinned;
+  }
   expandControlsBtn.setAttribute("aria-expanded", String(expanded));
   expandControlsBtn.textContent = expanded ? "chevron_right" : "chevron_left";
-  const label = expanded ? "Fewer controls" : "More controls";
+  const label = !expanded
+    ? "More controls"
+    : controlsExpandPinned
+      ? "Fewer controls"
+      : "Keep controls open";
   expandControlsBtn.setAttribute("aria-label", label);
   expandControlsBtn.title = label;
 }
 
+expandControlsBtn.addEventListener("pointerenter", (e) => {
+  if (e.pointerType !== "mouse" || suppressHoverExpand) return;
+  if (controls.dataset.expanded !== "true") {
+    setControlsExpanded(true, { pinned: false });
+    showControls();
+  }
+});
+
+expandControlsBtn.addEventListener("pointerleave", () => {
+  suppressHoverExpand = false;
+});
+
+controls.addEventListener("pointerenter", () => {
+  clearTimeout(expandHoverTimeout);
+  expandHoverTimeout = undefined;
+});
+
+controls.addEventListener("pointerleave", (e) => {
+  suppressHoverExpand = false;
+  if (
+    e.pointerType !== "mouse" ||
+    controls.dataset.expanded !== "true" ||
+    controlsExpandPinned
+  ) {
+    return;
+  }
+  expandHoverTimeout = setTimeout(() => {
+    expandHoverTimeout = undefined;
+    if (!controlsExpandPinned) {
+      setControlsExpanded(false);
+    }
+  }, 240);
+});
+
 expandControlsBtn.addEventListener("click", () => {
-  setControlsExpanded(!("expanded" in controls.dataset));
+  if (controlsExpandPinned) {
+    suppressHoverExpand = true;
+    setControlsExpanded(false);
+  } else {
+    setControlsExpanded(true, { pinned: true });
+  }
   showControls();
 });
 
@@ -68,7 +122,9 @@ function hideControls() {
   ) {
     return;
   }
-  setControlsExpanded(false);
+  if (!controlsExpandPinned || document.fullscreenElement) {
+    setControlsExpanded(false);
+  }
   player.dataset.idle = "true";
 }
 

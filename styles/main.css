@@ -1752,12 +1752,22 @@ video::cue {
     gap: 0.25rem;
     padding-inline: 0.5rem;
 
+    > :not(#time-indicator-toggle, #video-bar, #seek-preview, #subtitles-control, #seek-skip-badge),
+    #subtitles-btn {
+      flex-shrink: 0;
+    }
+
     #expand-controls-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       order: 5;
       margin-inline-start: 0;
+    }
+
+    &[data-expanded-pinned="true"] #expand-controls-btn {
+      color: var(--text1);
+      background-color: var(--surface3);
     }
 
     #fullscreen-btn {
@@ -1771,10 +1781,6 @@ video::cue {
     &[data-expanded="true"] {
       :is(#previous-btn, #next-btn, #speed-control, #subtitles-control) {
         display: none !important;
-      }
-
-      #time-indicator-toggle #duration-or-finish-at {
-        display: none;
       }
 
       #replay-btn {
@@ -1803,19 +1809,17 @@ video::cue {
 
     #time-indicator-toggle {
       padding-inline: 0.5rem;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 }
 
-@media (width < 30rem) and (pointer: fine) {
+@media (width < 34rem) and (pointer: fine) {
   #controls {
     gap: 0.125rem;
     padding-inline: 0.375rem;
-
-    /* Playlist navigation stays accessible via the title popover and Shift+P/N */
-    :is(#previous-btn, #next-btn) {
-      display: none !important;
-    }
 
     > :not(#video-bar, #seek-preview, #subtitles-control, #seek-skip-badge) {
       block-size: 2.25rem;
@@ -1832,15 +1836,26 @@ video::cue {
 
     #time-indicator-toggle {
       padding-inline: 0.375rem;
-      min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    }
+  }
+}
+
+@media (width < 30rem) and (pointer: fine) {
+  #controls {
+    /* Playlist navigation stays accessible via the title popover and Shift+P/N */
+    :is(#previous-btn, #next-btn) {
+      display: none !important;
     }
 
-    #time-indicator-toggle[data-state="default"] #duration-or-finish-at,
     #time-indicator-toggle[data-state="alternate"] #duration-or-finish-at {
       display: none;
     }
+  }
+}
+
+@media (width < 28rem) and (pointer: fine) {
+  #controls[data-expanded="true"] #time-indicator-toggle #duration-or-finish-at {
+    display: none;
   }
 }
 
@@ -1897,6 +1912,11 @@ video::cue {
       justify-content: center;
       order: 5;
       margin-inline-start: 0;
+    }
+
+    #controls[data-expanded-pinned="true"] #expand-controls-btn {
+      color: var(--text1);
+      background-color: var(--surface3);
     }
 
     #fullscreen-btn {
