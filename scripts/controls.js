@@ -1,5 +1,5 @@
 import { preferences } from "./config.js";
-import { controls, pinBtn, player, video, videoScreen } from "./dom.js";
+import { controls, pinBtn, player, speedPopup, video, videoScreen } from "./dom.js";
 
 // CONTROLS VISIBILITY
 let controlsHideTimeout;
@@ -9,6 +9,7 @@ for (const event of ["pointermove", "pointerdown", "keydown"]) {
   document.addEventListener(event, showControls);
 }
 document.addEventListener("fullscreenchange", showControls);
+speedPopup.addEventListener("toggle", showControls);
 video.addEventListener("play", showControls);
 video.addEventListener("pause", showControls);
 
@@ -19,8 +20,8 @@ function showControls() {
 }
 
 function hideControls() {
-  // Stay while paused, or while the controls are being used
-  if (video.paused || controls.matches(":hover, :has(:focus-visible)")) return;
+  // Stay while paused, or while the controls or a popover inside them are being used
+  if (video.paused || controls.matches(":hover, :has(:focus-visible), :has(:popover-open)")) return;
   player.dataset.idle = "true";
 }
 

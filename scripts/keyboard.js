@@ -34,6 +34,9 @@ document.addEventListener("keydown", (e) => {
   // The list of shortcuts handles its own keys, like Esc to close it
   if (help.open) return;
 
+  // Let inputs handle their own typing, arrows, and Enter (Esc still closes popovers)
+  if (document.activeElement.tagName === "INPUT" && key !== "Escape") return;
+
   // Switch videos in a folder
   if (e.shiftKey) {
     if (key === "n") playEpisode(1);

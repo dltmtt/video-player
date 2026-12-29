@@ -6,7 +6,12 @@ import {
   playBtn,
   player,
   replayBtn,
+  speedBtn,
   speedControls,
+  speedDecreaseBtn,
+  speedIncreaseBtn,
+  speedPopup,
+  speedPresets,
   video,
   zoomBtn,
 } from "./dom.js";
@@ -116,10 +121,25 @@ export function stepFrame(direction) {
 }
 
 // Speed
+function updateSpeedControls() {
+  const rate = video.playbackRate;
+  speedBtn.textContent = formatSpeed(rate);
+  if (Math.abs(rate - 1) > 0.001) {
+    speedBtn.dataset.active = "true";
+  } else {
+    delete speedBtn.dataset.active;
+  }
+  speedControls.value = rate.toFixed(2);
+  for (const btn of speedPresets.querySelectorAll("button[data-speed]")) {
+    const active = Math.abs(Number(btn.dataset.speed) - rate) < 0.005;
+    btn.setAttribute("aria-pressed", String(active));
+  }
+}
+
 export function setPlaybackRate(rate, { announce = true } = {}) {
   const clamped = clamp(0.1, Math.round(Number(rate) * 100) / 100, 16);
   video.playbackRate = clamped;
-  speedControls.value = clamped.toFixed(2);
+  updateSpeedControls();
   if (announce) {
     showHud(formatSpeed(clamped), { icon: "speed" });
   }
@@ -130,7 +150,7 @@ export function stepPlaybackRate(direction) {
 }
 
 video.onratechange = () => {
-  speedControls.value = video.playbackRate.toFixed(2);
+  updateSpeedControls();
   updateTimeIndicator();
 };
 
@@ -138,6 +158,26 @@ speedControls.onchange = () => {
   const parsed = Number.parseFloat(speedControls.value);
   setPlaybackRate(Number.isFinite(parsed) ? parsed : video.playbackRate);
 };
+
+speedControls.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    speedControls.dispatchEvent(new Event("change"));
+    speedControls.blur();
+    speedPopup.hidePopover?.();
+  }
+});
+
+speedPresets.addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-speed]");
+  if (!btn) return;
+  setPlaybackRate(Number(btn.dataset.speed));
+  speedPopup.hidePopover?.();
+});
+
+speedDecreaseBtn.onclick = () => stepPlaybackRate(-1);
+speedIncreaseBtn.onclick = () => stepPlaybackRate(1);
+
+updateSpeedControls();
 
 // Fullscreen
 
