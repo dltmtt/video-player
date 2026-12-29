@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@275,0..1&family=JetBrains+Mono"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@275..500,0..1&family=JetBrains+Mono:wght@400;500;600"
     rel="stylesheet"
     crossorigin
   />
@@ -64,10 +64,6 @@
         </button>
       </div>
       <header id="start-header">
-        <div id="brand">
-          <img src="icons/icon.svg" alt="" width="24" height="24" />
-          <span>Tempo</span>
-        </div>
         <div id="theme-switcher" role="group" aria-label="Theme">
           <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
           <button type="button" data-theme="light" aria-pressed="false">Light</button>
@@ -75,10 +71,16 @@
         </div>
       </header>
       <div id="start-center">
-        <h1 id="message" aria-live="polite">Drop a video</h1>
-        <div id="pickers">
-          <button type="button" id="file-picker">Choose file</button>
-          <button type="button" id="folder-picker" hidden>Choose folder</button>
+        <div id="brand">
+          <img src="icons/icon.svg" alt="" width="32" height="32" />
+          <span>Tempo</span>
+        </div>
+        <div id="dropzone">
+          <h1 id="message" aria-live="polite">Drop a video</h1>
+          <div id="pickers">
+            <button type="button" id="file-picker">Choose file</button>
+            <button type="button" id="folder-picker" hidden>Choose folder</button>
+          </div>
         </div>
         <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
         <section
@@ -102,8 +104,10 @@
       <video id="video" playsinline></video>
       <div id="player-drop-hint" aria-hidden="true">
         <div class="drop-frame">
-          <span class="material-symbols-rounded">video_file</span>
-          <span>Drop to play video or load subtitles</span>
+          <div class="drop-label">
+            <span class="material-symbols-rounded">video_file</span>
+            <span>Drop to play video or load subtitles</span>
+          </div>
         </div>
       </div>
       <div id="top-bar">
@@ -133,7 +137,7 @@
           id="help-btn"
           title="Keyboard shortcuts &amp; gestures (?)"
         >
-          keyboard
+          help
         </button>
       </div>
       <div id="playlist-popup" popover="auto" aria-label="Playlist">
