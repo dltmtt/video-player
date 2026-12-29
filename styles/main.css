@@ -497,6 +497,7 @@ main,
 
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 
   /* This can be seen when a file is hovering over a video */
   background-image: radial-gradient(var(--surface4), var(--surface3));
@@ -511,7 +512,7 @@ main,
     display: block;
     inline-size: 100%;
     block-size: 100%;
-    background-color: var(--surface2);
+    background-color: #0e0f12;
     transition-duration: var(--duration);
     transition-property: scale, border-radius, border;
     /* Don't zoom the page on double tap or select/callout on press-and-hold */
@@ -1811,10 +1812,33 @@ video::cue {
   }
 }
 
-@media (width < 28rem) and (pointer: fine) {
-  #controls #time-indicator-toggle[data-state="default"] #duration-or-finish-at,
-  #controls #time-indicator-toggle[data-state="alternate"] #duration-or-finish-at {
-    display: none;
+@media (width < 30rem) and (pointer: fine) {
+  #controls {
+    gap: 0.125rem;
+    padding-inline: 0.375rem;
+
+    /* Playlist navigation stays accessible via the title popover and Shift+P/N */
+    :is(#previous-btn, #next-btn) {
+      display: none !important;
+    }
+
+    > :not(#video-bar, #seek-preview, #subtitles-control) {
+      block-size: 2.375rem;
+    }
+
+    #subtitles-btn {
+      block-size: 2.375rem;
+    }
+
+    #speed-btn {
+      min-inline-size: 2.75em;
+      padding-inline: 0.5rem;
+    }
+
+    #time-indicator-toggle[data-state="default"] #duration-or-finish-at,
+    #time-indicator-toggle[data-state="alternate"] #duration-or-finish-at {
+      display: none;
+    }
   }
 }
 
