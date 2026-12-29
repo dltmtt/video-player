@@ -1756,17 +1756,8 @@ video::cue {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      order: 1;
-      margin-inline-start: auto;
-    }
-
-    #speed-control {
-      order: 2;
+      order: 5;
       margin-inline-start: 0;
-    }
-
-    #subtitles-btn {
-      order: 3;
     }
 
     #fullscreen-btn {
@@ -1778,31 +1769,29 @@ video::cue {
     }
 
     &[data-expanded="true"] {
-      :is(
-        #previous-btn,
-        #next-btn,
-        #volume-control,
-        #time-indicator-toggle,
-        #speed-control,
-        #subtitles-control
-      ) {
+      :is(#previous-btn, #next-btn, #speed-control, #subtitles-control) {
         display: none !important;
       }
 
+      #time-indicator-toggle #duration-or-finish-at {
+        display: none;
+      }
+
       #replay-btn {
-        order: 2;
+        order: 1;
+        margin-inline-start: auto;
       }
 
       #forward-btn {
-        order: 3;
+        order: 2;
       }
 
       #zoom-btn {
-        order: 4;
+        order: 3;
       }
 
       #pip-btn {
-        order: 5;
+        order: 4;
       }
 
       @media (prefers-reduced-motion: no-preference) {
@@ -1829,16 +1818,23 @@ video::cue {
     }
 
     > :not(#video-bar, #seek-preview, #subtitles-control, #seek-skip-badge) {
-      block-size: 2.375rem;
+      block-size: 2.25rem;
     }
 
     #subtitles-btn {
-      block-size: 2.375rem;
+      block-size: 2.25rem;
     }
 
     #speed-btn {
       min-inline-size: 2.75em;
       padding-inline: 0.5rem;
+    }
+
+    #time-indicator-toggle {
+      padding-inline: 0.375rem;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     #time-indicator-toggle[data-state="default"] #duration-or-finish-at,
@@ -1899,25 +1895,8 @@ video::cue {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      order: 1;
-      margin-inline-start: auto;
-    }
-
-    #speed-control {
-      order: 2;
-      margin-inline-start: 0;
-    }
-
-    #subtitles-btn {
-      order: 3;
-    }
-
-    #zoom-btn {
-      order: 4;
-    }
-
-    #pip-btn {
       order: 5;
+      margin-inline-start: 0;
     }
 
     #fullscreen-btn {
@@ -1931,6 +1910,15 @@ video::cue {
     #controls[data-expanded="true"] {
       :is(#previous-btn, #next-btn, #speed-control, #subtitles-control) {
         display: none !important;
+      }
+
+      #zoom-btn {
+        order: 3;
+        margin-inline-start: auto;
+      }
+
+      #pip-btn {
+        order: 4;
       }
 
       @media (prefers-reduced-motion: no-preference) {
