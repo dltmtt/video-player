@@ -1,5 +1,7 @@
 import { preferences } from "./config.js";
-import { video } from "./dom.js";
+import { showControls } from "./controls.js";
+import { progressBar, video } from "./dom.js";
+import { hideHud, showHud } from "./feedback.js";
 import {
   forward,
   isHoldSpeedActive,
@@ -11,20 +13,28 @@ import {
   togglePlay,
   togglePlayback,
 } from "./playback.js";
+import { hideSeekPreview, showSeekPreviewAt } from "./seek-preview.js";
+import { previewTimelineAt, updateTimeline } from "./timeline.js";
+import { clamp, secondsToTime } from "./utils.js";
 
-// CLICKS, TAPS, AND HOLD-TO-SPEED-UP ON THE VIDEO
+// CLICKS, TAPS, HOLD-TO-SPEED-UP, AND SWIPE-TO-SCRUB ON THE VIDEO
 const HOLD_MOVE_THRESHOLD = 12;
+const SCRUB_START_THRESHOLD = 18;
+const EDGE_GUARD_PX = 24;
+const MAX_SCRUB_SPAN_SECONDS = 120;
 
 let lastPointerType;
 let lastTap = { zone: null, time: 0 };
 let singleTapTimeout;
 let clickFeedbackTimeout;
 
+const activeTouchIds = new Set();
 let pointerHoldTimer;
 let holdPointerId = null;
 let holdStartX = 0;
 let holdStartY = 0;
 let holdTriggered = false;
+let scrubState = null;
 let suppressClick = false;
 let suppressClickTimeout;
 
@@ -42,9 +52,36 @@ function clearPointerHold() {
   holdPointerId = null;
 }
 
+function cancelScrub() {
+  if (!scrubState) return;
+  scrubState = null;
+  updateTimeline();
+  hideSeekPreview();
+  hideHud();
+}
+
 video.addEventListener("pointerdown", (e) => {
   lastPointerType = e.pointerType;
+  if (e.pointerType === "touch") {
+    activeTouchIds.add(e.pointerId);
+    if (activeTouchIds.size > 1) {
+      clearPointerHold();
+      holdTriggered = false;
+      stopHoldSpeed();
+      cancelScrub();
+      return;
+    }
+  }
+
   if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+
+  // Leave screen edges free for OS back-swipe gestures
+  if (
+    e.pointerType === "touch" &&
+    (e.clientX < EDGE_GUARD_PX || e.clientX > window.innerWidth - EDGE_GUARD_PX)
+  ) {
+    return;
+  }
 
   clearPointerHold();
   holdPointerId = e.pointerId;
@@ -62,13 +99,80 @@ video.addEventListener("pointerdown", (e) => {
 });
 
 video.addEventListener("pointermove", (e) => {
-  if (e.pointerId !== holdPointerId || !pointerHoldTimer) return;
-  if (Math.hypot(e.clientX - holdStartX, e.clientY - holdStartY) > HOLD_MOVE_THRESHOLD) {
+  if (e.pointerId !== holdPointerId && e.pointerId !== scrubState?.pointerId) return;
+
+  const dx = e.clientX - holdStartX;
+  const dy = e.clientY - holdStartY;
+
+  if (pointerHoldTimer && Math.hypot(dx, dy) > HOLD_MOVE_THRESHOLD) {
     clearPointerHold();
+  }
+
+  if (
+    e.pointerType === "touch" &&
+    activeTouchIds.size === 1 &&
+    !holdTriggered &&
+    !isHoldSpeedActive() &&
+    Number.isFinite(video.duration) &&
+    video.duration > 0
+  ) {
+    if (!scrubState) {
+      if (Math.abs(dx) > SCRUB_START_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        scrubState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startTime: video.currentTime,
+          targetTime: video.currentTime,
+        };
+        clearPointerHold();
+        clearTimeout(singleTapTimeout);
+        clearTimeout(clickFeedbackTimeout);
+        video.setPointerCapture?.(e.pointerId);
+      } else {
+        return;
+      }
+    }
+
+    const rect = video.getBoundingClientRect();
+    const scrubSpan = Math.min(video.duration, MAX_SCRUB_SPAN_SECONDS);
+    const scrubDx = e.clientX - scrubState.startX;
+    const target = clamp(
+      0,
+      scrubState.startTime + (scrubDx / rect.width) * scrubSpan,
+      video.duration,
+    );
+    scrubState.targetTime = target;
+
+    const delta = Math.round(target - scrubState.startTime);
+    const sign = delta >= 0 ? "+" : "-";
+    showControls();
+    previewTimelineAt(target);
+    showSeekPreviewAt(target, (target / video.duration) * progressBar.clientWidth);
+    showHud(`${secondsToTime(target)} (${sign}${secondsToTime(Math.abs(delta))})`, {
+      icon: delta >= 0 ? "fast_forward" : "fast_rewind",
+      persistent: true,
+    });
   }
 });
 
 function handlePointerEnd(e) {
+  if (e.pointerType === "touch") {
+    activeTouchIds.delete(e.pointerId);
+  }
+
+  if (scrubState && e.pointerId === scrubState.pointerId) {
+    const target = scrubState.targetTime;
+    scrubState = null;
+    if (e.type === "pointerup") {
+      video.currentTime = target;
+    } else {
+      updateTimeline();
+    }
+    hideSeekPreview();
+    hideHud();
+    markSuppressClick();
+  }
+
   if (e.pointerId !== holdPointerId) return;
   clearPointerHold();
   if (holdTriggered) {

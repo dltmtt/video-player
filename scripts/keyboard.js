@@ -1,5 +1,5 @@
 import { preferences } from "./config.js";
-import { help, helpCloseBtn, player, video } from "./dom.js";
+import { help, helpCloseBtn, mobileHelpBtn, player, video } from "./dom.js";
 import {
   forward,
   isHoldSpeedActive,
@@ -191,6 +191,7 @@ function toggleHelp() {
 }
 
 helpCloseBtn.onclick = closeHelp;
+mobileHelpBtn.onclick = toggleHelp;
 
 // Route Esc / native cancel through the animated exit fallback when needed
 help.addEventListener("cancel", (e) => {

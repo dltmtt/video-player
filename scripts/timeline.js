@@ -39,6 +39,21 @@ export function updateTimeline() {
   updateTimeIndicator();
 }
 
+export function previewTimelineAt(seconds) {
+  if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+  const ratio = Math.min(Math.max(seconds / video.duration, 0), 1);
+  progressBar.valueAsNumber = ratio * 100;
+  updateProgressBarVisually();
+  if (timeIndicatorToggle.dataset.state === "default") {
+    timeIndicator.textContent = secondsToTime(seconds);
+    durationOrFinishAt.textContent = secondsToTime(video.duration);
+  } else {
+    const timeLeft = video.duration - seconds;
+    timeIndicator.textContent = `${secondsToTime(timeLeft)} left`;
+    durationOrFinishAt.textContent = `Finish at ${millisecondsToTimeOfDay(Date.now() + (timeLeft * 1000) / video.playbackRate)}`;
+  }
+}
+
 function updateProgressBarValue() {
   progressBar.valueAsNumber = (video.currentTime * 100) / video.duration;
 }

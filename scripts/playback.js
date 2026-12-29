@@ -2,6 +2,7 @@ import { preferences } from "./config.js";
 import {
   forwardBtn,
   fullscreenBtn,
+  mobileZoomBtn,
   pipBtn,
   playBtn,
   player,
@@ -250,14 +251,16 @@ export function toggleFullScreen() {
 
 // Zoom
 zoomBtn.onclick = toggleZoom;
+mobileZoomBtn.onclick = toggleZoom;
 
 export function toggleZoom() {
   const zoomed = player.toggleAttribute("data-zoomed");
-  zoomBtn.setAttribute("aria-pressed", zoomed);
-  zoomBtn.textContent = zoomed ? "crop_free" : "zoom_out_map";
-  showHud(zoomed ? "Zoom: Fill" : "Zoom: Fit", {
-    icon: zoomed ? "crop_free" : "zoom_out_map",
-  });
+  const icon = zoomed ? "crop_free" : "zoom_out_map";
+  for (const btn of [zoomBtn, mobileZoomBtn]) {
+    btn.setAttribute("aria-pressed", zoomed);
+    btn.textContent = icon;
+  }
+  showHud(zoomed ? "Zoom: Fill" : "Zoom: Fit", { icon });
 }
 
 // Picture-in-Picture

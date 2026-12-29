@@ -18,7 +18,8 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Click the video to play/pause and double-click it for fullscreen (on touch screens, tap or double-tap its center)
 - Hold <kbd>Space</kbd> or press and hold the video for temporary 2× speed
 - Double-tap the left or right side of the video to skip 10 seconds on touch screens
-- Simplified controls on phones
+- Swipe left or right on the video to scrub the timeline with live preview on touch screens
+- Simplified controls and an auto-hiding top bar on phones
 - Works offline
 - Register as a handler for video files
 

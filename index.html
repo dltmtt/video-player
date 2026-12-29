@@ -68,6 +68,37 @@
     <div class="droppable" id="player" hidden>
     <div id="screen">
       <video id="video" playsinline></video>
+      <div id="mobile-top-bar">
+        <button
+          type="button"
+          aria-label="Open video"
+          class="material-symbols-rounded"
+          id="mobile-open-btn"
+          title="Open video"
+        >
+          folder_open
+        </button>
+        <span id="mobile-file-name"></span>
+        <button
+          type="button"
+          aria-label="Toggle zoom"
+          aria-pressed="false"
+          class="material-symbols-rounded"
+          id="mobile-zoom-btn"
+          title="Toggle zoom"
+        >
+          zoom_out_map
+        </button>
+        <button
+          type="button"
+          aria-label="Controls and gestures"
+          class="material-symbols-rounded"
+          id="mobile-help-btn"
+          title="Controls and gestures"
+        >
+          help
+        </button>
+      </div>
       <div
         id="action-feedback"
         class="material-symbols-rounded"
@@ -357,6 +388,21 @@
           <dd>Next video</dd>
           <dt><kbd>Shift</kbd>+<kbd>P</kbd></dt>
           <dd>Previous video</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Touch gestures</h3>
+        <dl>
+          <dt>Tap center</dt>
+          <dd>Play/pause</dd>
+          <dt>Double-tap sides</dt>
+          <dd>Rewind/forward 10 seconds</dd>
+          <dt>Double-tap center</dt>
+          <dd>Fullscreen</dd>
+          <dt>Swipe left/right</dt>
+          <dd>Scrub timeline</dd>
+          <dt>Press &amp; hold</dt>
+          <dd>Temporary 2× speed</dd>
         </dl>
       </section>
       <section>

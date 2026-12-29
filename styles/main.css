@@ -282,6 +282,10 @@ main,
   }
 }
 
+#mobile-top-bar {
+  display: none;
+}
+
 #hud-feedback {
   position: absolute;
   inset-block-start: max(1rem, env(safe-area-inset-top));
@@ -300,6 +304,10 @@ main,
   background-color: rgb(0 0 0 / 65%);
   backdrop-filter: blur(8px);
   pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: inset-block-start var(--duration);
+  }
 
   #hud-icon {
     font-size: 1.125rem;
@@ -1002,10 +1010,69 @@ video::cue {
   }
 }
 
+@media (pointer: coarse) {
+  #player #video {
+    touch-action: none;
+  }
+}
+
 /* Phones: taps replace most buttons, and a minimal bar lies over the video,
    hiding during playback */
 @media (pointer: coarse) and ((width < 42rem) or (height < 30rem)) {
   #player {
+    #mobile-top-bar {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding-block-start: max(0.5rem, env(safe-area-inset-top));
+      padding-block-end: 1.5rem;
+      padding-inline: max(0.5rem, env(safe-area-inset-left))
+        max(0.5rem, env(safe-area-inset-right));
+      color: white;
+      background: linear-gradient(to bottom, rgb(0 0 0 / 65%), transparent);
+      transition: var(--duration);
+      transition-property: opacity, visibility;
+
+      #mobile-file-name {
+        flex: 1;
+        min-inline-size: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-weight: bold;
+      }
+
+      button {
+        block-size: 2.5rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        transition: var(--duration);
+        transition-property: background-color, font-variation-settings;
+
+        &:is(:hover, :focus-visible) {
+          background-color: rgb(255 255 255 / 18%);
+        }
+
+        &[aria-pressed="true"] {
+          font-variation-settings: "FILL" 1;
+        }
+      }
+    }
+
+    &[data-idle] #mobile-top-bar {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    &:not([data-idle]) #hud-feedback {
+      inset-block-start: calc(3.25rem + env(safe-area-inset-top));
+    }
+
     #screen {
       /* There is no pinning here, even if chosen on a larger screen */
       margin-block-end: 0 !important;

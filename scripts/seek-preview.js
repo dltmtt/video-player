@@ -19,13 +19,20 @@ function showSeekPreview(e) {
   const x = e.clientX - rect.left;
   const ratio = clamp(0, (x - thumbSize / 2) / (rect.width - thumbSize), 1);
 
-  previewTarget = ratio * video.duration;
+  showSeekPreviewAt(ratio * video.duration, x);
+}
+
+export function showSeekPreviewAt(targetTime, xPosition) {
+  if (!Number.isFinite(video.duration)) return;
+
+  const rect = progressBar.getBoundingClientRect();
+  previewTarget = clamp(0, targetTime, video.duration);
   previewTime.textContent = secondsToTime(previewTarget);
   seekPreview.hidden = false;
 
   // Keep the preview inside the window
   const half = seekPreview.offsetWidth / 2;
-  seekPreview.style.left = `${clamp(half, x, rect.width - half)}px`;
+  seekPreview.style.left = `${clamp(half, xPosition, rect.width - half)}px`;
 
   seekPreviewVideo();
 }

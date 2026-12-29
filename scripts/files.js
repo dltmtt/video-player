@@ -5,6 +5,8 @@ import {
   fileName,
   filePicker,
   message,
+  mobileFileName,
+  mobileOpenBtn,
   pickers,
   player,
   previewVideo,
@@ -74,7 +76,7 @@ function handleDragEnd() {
 }
 
 // FILE INPUT
-filePicker.addEventListener("click", async () => {
+export async function pickVideoFiles() {
   // Firefox and Safari don't support the File System Access API
   if (!("showOpenFilePicker" in window)) {
     videoPicker.click();
@@ -104,7 +106,10 @@ filePicker.addEventListener("click", async () => {
     // Cancelling the picker is expected, anything else isn't
     if (err.name !== "AbortError") console.error(err);
   }
-});
+}
+
+filePicker.addEventListener("click", pickVideoFiles);
+mobileOpenBtn.addEventListener("click", pickVideoFiles);
 
 videoPicker.addEventListener("change", () => {
   if (videoPicker.files.length > 0) openFiles([...videoPicker.files]);
@@ -136,6 +141,7 @@ export async function openVideo(fileHandle, playlist = null) {
   video.src = URL.createObjectURL(file);
 
   fileName.textContent = name;
+  mobileFileName.textContent = name;
   document.title = `${name} — Video player`;
   hideSeekPreview();
   previewVideo.src = video.src;

@@ -1,5 +1,5 @@
 import { preferences } from "./config.js";
-import { controls, pinBtn, player, speedPopup, video, videoScreen } from "./dom.js";
+import { controls, mobileTopBar, pinBtn, player, speedPopup, video, videoScreen } from "./dom.js";
 
 // CONTROLS VISIBILITY
 let controlsHideTimeout;
@@ -13,15 +13,21 @@ speedPopup.addEventListener("toggle", showControls);
 video.addEventListener("play", showControls);
 video.addEventListener("pause", showControls);
 
-function showControls() {
+export function showControls() {
   delete player.dataset.idle;
   clearTimeout(controlsHideTimeout);
   controlsHideTimeout = setTimeout(hideControls, preferences.controlsHideDelay);
 }
 
 function hideControls() {
-  // Stay while paused, or while the controls or a popover inside them are being used
-  if (video.paused || controls.matches(":hover, :has(:focus-visible), :has(:popover-open)")) return;
+  // Stay while paused, or while the controls, top bar, or a popover inside them are being used
+  if (
+    video.paused ||
+    controls.matches(":hover, :has(:focus-visible), :has(:popover-open)") ||
+    mobileTopBar.matches(":hover, :has(:focus-visible)")
+  ) {
+    return;
+  }
   player.dataset.idle = "true";
 }
 
