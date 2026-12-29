@@ -63,6 +63,7 @@ The following keyboard shortcuts are supported:
 |                      <kbd>T</kbd>                      | Toggle time/remaining |
 |                      <kbd>A</kbd>                      | Set speed to 1.8x     |
 |                      <kbd>V</kbd>                      | Toggle/load subtitles |
+|           <kbd>G</kbd><br><kbd>H</kbd>                 | Subtitle delay −/+0.25s |
 |                      <kbd>C</kbd>                      | Toggle video zoom     |
 |                      <kbd>P</kbd>                      | Toggle PiP            |
 |            <kbd>F</kbd><br><kbd>Enter</kbd>            | Toggle fullscreen     |

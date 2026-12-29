@@ -3,7 +3,13 @@ import {
   folderPicker,
   message,
   nextBtn,
+  playlistBadge,
+  playlistChevron,
+  playlistHeader,
+  playlistList,
+  playlistPopup,
   previousBtn,
+  titleBtn,
   upNext,
   upNextCancel,
   upNextName,
@@ -107,13 +113,100 @@ export async function playEpisode(offset) {
 previousBtn.onclick = () => playEpisode(-1);
 nextBtn.onclick = () => playEpisode(1);
 
-// The buttons only show up when playing a folder
+// The buttons only show up when playing a playlist
 video.addEventListener("loadstart", () => {
   const playlist = state.currentVideo.playlist;
   previousBtn.hidden = nextBtn.hidden = !playlist;
-  if (!playlist) return;
+  if (!playlist) {
+    titleBtn.disabled = true;
+    titleBtn.removeAttribute("popovertarget");
+    playlistBadge.hidden = true;
+    playlistChevron.hidden = true;
+    return;
+  }
   previousBtn.disabled = playlist.index === 0;
   nextBtn.disabled = playlist.index === playlist.files.length - 1;
+  titleBtn.disabled = false;
+  titleBtn.setAttribute("popovertarget", "playlist-popup");
+  playlistBadge.textContent = `${playlist.index + 1} / ${playlist.files.length}`;
+  playlistBadge.hidden = false;
+  playlistChevron.hidden = false;
+});
+
+async function renderPlaylistPopover() {
+  const playlist = state.currentVideo?.playlist;
+  if (!playlist) return;
+
+  playlistHeader.textContent = playlist.folder
+    ? `${playlist.folder.name} (${playlist.files.length})`
+    : `Playlist (${playlist.files.length})`;
+
+  const savedByName = new Map();
+  for (const record of await getAllVideos()) {
+    if (record.duration > 0 && record.time > 0) {
+      if (playlist.folder && record.folder) {
+        try {
+          if (await record.folder.isSameEntry(playlist.folder)) {
+            savedByName.set(record.name, record);
+          }
+        } catch {
+          // Ignore stale folder handles
+        }
+      } else if (!playlist.folder && !record.folder) {
+        savedByName.set(record.name, record);
+      }
+    }
+  }
+
+  const items = playlist.files.map((file, i) => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "playlist-item";
+    const name = removeExtension(file.name);
+    if (i === playlist.index) btn.setAttribute("aria-current", "true");
+
+    const num = document.createElement("span");
+    num.className = "playlist-index mono";
+    num.textContent = String(i + 1);
+
+    const textWrap = document.createElement("div");
+    textWrap.className = "playlist-item-text";
+
+    const label = document.createElement("span");
+    label.className = "playlist-item-name";
+    label.textContent = name;
+    textWrap.append(label);
+
+    const saved = savedByName.get(name);
+    if (saved) {
+      const progress = document.createElement("progress");
+      progress.value = saved.time;
+      progress.max = saved.duration;
+      textWrap.append(progress);
+    }
+
+    btn.append(num, textWrap);
+    btn.onclick = () => {
+      playlistPopup.hidePopover?.();
+      if (i !== playlist.index) playEpisode(i - playlist.index);
+    };
+
+    li.append(btn);
+    return li;
+  });
+
+  playlistList.replaceChildren(...items);
+}
+
+playlistPopup.addEventListener("beforetoggle", (e) => {
+  if (e.newState === "open") {
+    renderPlaylistPopover().then(() => {
+      playlistList.querySelector('[aria-current="true"]')?.scrollIntoView({
+        block: "nearest",
+      });
+    });
+  }
 });
 
 // UP NEXT

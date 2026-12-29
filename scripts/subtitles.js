@@ -1,4 +1,15 @@
-import { subtitlePicker, subtitlesBtn, video } from "./dom.js";
+import {
+  subtitleDelayDown,
+  subtitleDelayReset,
+  subtitleDelayUp,
+  subtitleLoadBtn,
+  subtitlePicker,
+  subtitlesBtn,
+  subtitlesPopup,
+  subtitleSync,
+  subtitleTracks,
+  video,
+} from "./dom.js";
 import { showHud } from "./feedback.js";
 import { state } from "./state.js";
 import { getVideo, updateVideo } from "./storage.js";
@@ -6,6 +17,11 @@ import { removeExtension, toFile } from "./utils.js";
 
 // SUBTITLES
 let currentTrackUrl = null;
+let currentRawVtt = null;
+let currentLabel = "";
+let currentSourceKey = "off"; // "off", "custom", or playlist subtitle filename
+let currentCustomSubtitles = null;
+let subtitleOffset = 0;
 
 export function isSubtitleFile(file) {
   if (!file) return false;
@@ -23,7 +39,36 @@ function srtToVtt(srtText) {
   return `WEBVTT\n\n${vtt}`;
 }
 
-export function clearSubtitles() {
+function parseTimestamp(ts) {
+  const parts = ts.split(":").map(Number);
+  if (parts.length === 3) {
+    return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  }
+  return parts[0] * 60 + parts[1];
+}
+
+function formatTimestamp(seconds) {
+  const clamped = Math.max(0, seconds);
+  const hours = Math.floor(clamped / 3600);
+  const minutes = Math.floor((clamped % 3600) / 60);
+  const secs = clamped % 60;
+  const whole = Math.floor(secs);
+  const ms = Math.round((secs - whole) * 1000);
+  const adjSecs = ms === 1000 ? whole + 1 : whole;
+  const adjMs = ms === 1000 ? 0 : ms;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(adjSecs).padStart(2, "0")}.${String(adjMs).padStart(3, "0")}`;
+}
+
+function shiftVtt(vtt, offsetSeconds) {
+  if (!offsetSeconds) return vtt;
+  return vtt.replace(
+    /^((?:\d{2}:)?\d{2}:\d{2}\.\d{3})(\s+-->\s+)((?:\d{2}:)?\d{2}:\d{2}\.\d{3})/gm,
+    (_match, start, arrow, end) =>
+      `${formatTimestamp(parseTimestamp(start) + offsetSeconds)}${arrow}${formatTimestamp(parseTimestamp(end) + offsetSeconds)}`,
+  );
+}
+
+function clearTrackElement() {
   if (currentTrackUrl) {
     URL.revokeObjectURL(currentTrackUrl);
     currentTrackUrl = null;
@@ -31,12 +76,23 @@ export function clearSubtitles() {
   for (const track of video.querySelectorAll("track")) {
     track.remove();
   }
-  updateSubtitlesBtnState();
 }
 
-function showSubtitles(vtt, label, showing) {
-  clearSubtitles();
-  currentTrackUrl = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+export function clearSubtitles() {
+  clearTrackElement();
+  currentRawVtt = null;
+  currentLabel = "";
+  currentSourceKey = "off";
+  currentCustomSubtitles = null;
+  subtitleOffset = 0;
+  updateSubtitlesBtnState();
+  updateSyncUI();
+}
+
+function mountTrack(vtt, label, showing) {
+  clearTrackElement();
+  const shifted = shiftVtt(vtt, subtitleOffset);
+  currentTrackUrl = URL.createObjectURL(new Blob([shifted], { type: "text/vtt" }));
 
   const track = document.createElement("track");
   track.kind = "subtitles";
@@ -51,6 +107,14 @@ function showSubtitles(vtt, label, showing) {
   track.track.mode = showing ? "showing" : "disabled";
 
   updateSubtitlesBtnState();
+  updateSyncUI();
+}
+
+function showSubtitles(vtt, label, showing, sourceKey = "custom") {
+  currentRawVtt = vtt;
+  currentLabel = label;
+  currentSourceKey = showing ? sourceKey : "off";
+  mountTrack(vtt, label, showing);
 }
 
 async function readSubtitleFile(file) {
@@ -93,53 +157,85 @@ function suffixRank(fileName, videoName, preferredLanguages) {
   return languageRank(language, preferredLanguages) * 3 + flagsRank;
 }
 
-// In a playlist, the subtitles named like the video: "Episode 1.srt", or else the
-// best "Episode 1.en.srt" using the browser's preferred languages
-function findPlaylistSubtitles({ playlist, name } = {}, languages = navigator.languages ?? []) {
-  if (!playlist?.subtitles?.length || !name) return undefined;
+function formatSubtitleLabel(fileName, videoName) {
+  const stem = removeExtension(fileName);
+  if (stem.toLowerCase() === videoName.toLowerCase()) return "Default";
+
+  const suffix = stem.slice(videoName.length + 1);
+  const match = suffix.match(LANGUAGE_SUFFIX);
+  if (!match) return stem;
+
+  const [, language, flags] = match;
+  let displayLang = language;
+  try {
+    displayLang = languageNames.of(new Intl.Locale(language).language) ?? language;
+  } catch {
+    // Leave raw suffix if Intl cannot parse it
+  }
+  const flagLabels = [];
+  if (/sdh/i.test(flags)) flagLabels.push("SDH");
+  if (/cc/i.test(flags)) flagLabels.push("CC");
+  if (/hi/i.test(flags)) flagLabels.push("HI");
+  if (/forced/i.test(flags)) flagLabels.push("Forced");
+  return flagLabels.length ? `${displayLang} (${flagLabels.join(", ")})` : displayLang;
+}
+
+function findAllPlaylistSubtitles({ playlist, name } = {}, languages = navigator.languages ?? []) {
+  if (!playlist?.subtitles?.length || !name) return [];
   const videoName = name.toLowerCase();
   const preferredLanguages = languages.map((tag) => new Intl.Locale(tag).language);
 
-  let best;
-  let bestRank = Number.POSITIVE_INFINITY;
+  const matches = [];
   for (const subtitleFile of playlist.subtitles) {
     const rank =
       removeExtension(subtitleFile.name).toLowerCase() === videoName
         ? -1
         : suffixRank(subtitleFile.name, videoName, preferredLanguages);
     if (rank === undefined) continue;
-    // Ties are broken by name, as the folder's order is arbitrary
-    if (rank < bestRank || (rank === bestRank && subtitleFile.name < best.name)) {
-      best = subtitleFile;
-      bestRank = rank;
-    }
+    matches.push({
+      file: subtitleFile,
+      rank,
+      label: formatSubtitleLabel(subtitleFile.name, name),
+    });
   }
-  return best;
+  return matches.sort((a, b) => a.rank - b.rank || a.file.name.localeCompare(b.file.name));
 }
 
 // Subtitles loaded by hand are stored, and come before the ones in the playlist
 export async function restoreSubtitles() {
   const id = state.videoId;
   const saved = await getVideo(id);
+  subtitleOffset = Number(saved?.subtitleOffset) || 0;
+
   let subtitles = saved?.subtitles;
-  const playlistSubtitles = !subtitles && findPlaylistSubtitles(state.currentVideo);
-  if (playlistSubtitles) {
-    try {
-      subtitles = await readSubtitleFile(await toFile(playlistSubtitles));
-    } catch (err) {
-      console.error("Failed to read playlist subtitle file:", err);
+  let sourceKey = "custom";
+  if (subtitles) {
+    currentCustomSubtitles = subtitles;
+  } else {
+    const [best] = findAllPlaylistSubtitles(state.currentVideo);
+    if (best) {
+      try {
+        subtitles = await readSubtitleFile(await toFile(best.file));
+        subtitles.label = best.label;
+        sourceKey = best.file.name;
+      } catch (err) {
+        console.error("Failed to read playlist subtitle file:", err);
+      }
     }
   }
 
   // Another video or subtitle file may have been loaded in the meantime
-  if (!subtitles || id !== state.videoId || currentTrackUrl) return;
-  showSubtitles(subtitles.vtt, subtitles.label, saved?.subtitlesShowing ?? true);
+  if (!subtitles || id !== state.videoId || currentTrackUrl) {
+    updateSyncUI();
+    return;
+  }
+  showSubtitles(subtitles.vtt, subtitles.label, saved?.subtitlesShowing ?? true, sourceKey);
 }
 
 export async function loadSubtitleFile(file) {
   if (!file) return;
 
-  clearSubtitles();
+  clearTrackElement();
   const id = state.videoId;
 
   try {
@@ -147,13 +243,38 @@ export async function loadSubtitleFile(file) {
     // Don't attach these subtitles to a video opened in the meantime
     if (id !== state.videoId) return;
 
-    showSubtitles(subtitles.vtt, subtitles.label, true);
+    currentCustomSubtitles = subtitles;
+    showSubtitles(subtitles.vtt, subtitles.label, true, "custom");
     showHud(`Subtitles: ${subtitles.label}`, { icon: "subtitles" });
     // Nothing to store them with before a video is opened
     if (id) await updateVideo(id, { subtitles, subtitlesShowing: true });
   } catch (err) {
     console.error("Failed to load subtitle file:", err);
   }
+}
+
+async function selectPlaylistSubtitle(match) {
+  const id = state.videoId;
+  try {
+    const subtitles = await readSubtitleFile(await toFile(match.file));
+    if (id !== state.videoId) return;
+    showSubtitles(subtitles.vtt, match.label, true, match.file.name);
+    showHud(`Subtitles: ${match.label}`, { icon: "subtitles" });
+    if (id) await updateVideo(id, { subtitlesShowing: true });
+  } catch (err) {
+    console.error("Failed to load playlist subtitle:", err);
+  }
+}
+
+function disableSubtitles() {
+  for (const track of video.textTracks) {
+    track.mode = "disabled";
+  }
+  currentSourceKey = "off";
+  if (state.videoId) updateVideo(state.videoId, { subtitlesShowing: false });
+  showHud("Subtitles off", { icon: "subtitles_off" });
+  updateSubtitlesBtnState();
+  updateSyncUI();
 }
 
 export async function pickSubtitleFile() {
@@ -194,12 +315,102 @@ export function toggleSubtitles() {
   for (const track of tracks) {
     track.mode = anyShowing ? "disabled" : "showing";
   }
+  if (!anyShowing && currentTrackUrl) {
+    currentSourceKey = currentCustomSubtitles && currentLabel === currentCustomSubtitles.label
+      ? "custom"
+      : currentSourceKey === "off"
+        ? findAllPlaylistSubtitles(state.currentVideo)[0]?.file.name ?? "custom"
+        : currentSourceKey;
+  } else if (anyShowing) {
+    currentSourceKey = "off";
+  }
   if (state.videoId) updateVideo(state.videoId, { subtitlesShowing: !anyShowing });
   showHud(anyShowing ? "Subtitles off" : "Subtitles on", {
     icon: anyShowing ? "subtitles_off" : "subtitles",
   });
 
   updateSubtitlesBtnState();
+  updateSyncUI();
+}
+
+function formatOffset(seconds) {
+  if (Math.abs(seconds) < 0.001) return "0.00s";
+  const sign = seconds > 0 ? "+" : "−";
+  return `${sign}${Math.abs(seconds).toFixed(2)}s`;
+}
+
+function updateSyncUI() {
+  const hasTrack = Boolean(currentRawVtt);
+  subtitleSync.hidden = !hasTrack;
+  subtitleDelayReset.textContent = formatOffset(subtitleOffset);
+}
+
+export function adjustSubtitleOffset(deltaSeconds) {
+  if (!currentRawVtt) return;
+  subtitleOffset = Math.round((subtitleOffset + deltaSeconds) * 100) / 100;
+  const showing = [...video.textTracks].some((t) => t.mode === "showing");
+  mountTrack(currentRawVtt, currentLabel, showing);
+  if (state.videoId) updateVideo(state.videoId, { subtitleOffset });
+  showHud(
+    Math.abs(subtitleOffset) < 0.001
+      ? "Subtitles synced"
+      : `Subtitles ${formatOffset(subtitleOffset)}`,
+    { icon: "subtitles" },
+  );
+}
+
+export function resetSubtitleOffset() {
+  if (!currentRawVtt) return;
+  subtitleOffset = 0;
+  const showing = [...video.textTracks].some((t) => t.mode === "showing");
+  mountTrack(currentRawVtt, currentLabel, showing);
+  if (state.videoId) updateVideo(state.videoId, { subtitleOffset: 0 });
+  showHud("Subtitles synced", { icon: "subtitles" });
+}
+
+function renderSubtitleMenu() {
+  const buttons = [];
+  const anyShowing = [...video.textTracks].some((t) => t.mode === "showing");
+
+  const offBtn = document.createElement("button");
+  offBtn.type = "button";
+  offBtn.textContent = "Off";
+  offBtn.setAttribute("aria-pressed", String(!anyShowing));
+  offBtn.onclick = () => {
+    disableSubtitles();
+    subtitlesPopup.hidePopover?.();
+  };
+  buttons.push(offBtn);
+
+  const matches = findAllPlaylistSubtitles(state.currentVideo);
+  for (const match of matches) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = match.label;
+    btn.setAttribute("aria-pressed", String(anyShowing && currentSourceKey === match.file.name));
+    btn.onclick = () => {
+      selectPlaylistSubtitle(match);
+      subtitlesPopup.hidePopover?.();
+    };
+    buttons.push(btn);
+  }
+
+  if (currentCustomSubtitles) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = currentCustomSubtitles.label;
+    btn.setAttribute("aria-pressed", String(anyShowing && currentSourceKey === "custom"));
+    btn.onclick = () => {
+      showSubtitles(currentCustomSubtitles.vtt, currentCustomSubtitles.label, true, "custom");
+      if (state.videoId) updateVideo(state.videoId, { subtitlesShowing: true });
+      showHud(`Subtitles: ${currentCustomSubtitles.label}`, { icon: "subtitles" });
+      subtitlesPopup.hidePopover?.();
+    };
+    buttons.push(btn);
+  }
+
+  subtitleTracks.replaceChildren(...buttons);
+  updateSyncUI();
 }
 
 function updateSubtitlesBtnState() {
@@ -210,25 +421,36 @@ function updateSubtitlesBtnState() {
   if (hasShowingTrack) {
     subtitlesBtn.textContent = "subtitles";
     subtitlesBtn.dataset.active = "true";
-    subtitlesBtn.setAttribute("aria-label", "Disable subtitles");
-    subtitlesBtn.title = "Subtitles on (Click to disable, right-click to load file)";
+    subtitlesBtn.setAttribute("aria-label", "Subtitles menu (on)");
+    subtitlesBtn.title = "Subtitles on (click for tracks & sync, V to toggle)";
   } else {
     subtitlesBtn.textContent = "subtitles_off";
     delete subtitlesBtn.dataset.active;
     if (hasAnyTrack) {
-      subtitlesBtn.setAttribute("aria-label", "Enable subtitles");
-      subtitlesBtn.title = "Subtitles off (Click to enable, right-click to load file)";
+      subtitlesBtn.setAttribute("aria-label", "Subtitles menu (off)");
+      subtitlesBtn.title = "Subtitles off (click for tracks & sync, V to toggle)";
     } else {
-      subtitlesBtn.setAttribute("aria-label", "Load subtitles");
-      subtitlesBtn.title = "Load subtitles (Click or press V)";
+      subtitlesBtn.setAttribute("aria-label", "Subtitles menu");
+      subtitlesBtn.title = "Subtitles (click to load, right-click for file picker)";
     }
   }
 }
 
-// Subtitles
-subtitlesBtn.onclick = toggleSubtitles;
+// Right-click still jumps straight to the file picker
 subtitlesBtn.oncontextmenu = (e) => {
   e.preventDefault();
+  pickSubtitleFile();
+};
+
+subtitlesPopup.addEventListener("beforetoggle", (e) => {
+  if (e.newState === "open") renderSubtitleMenu();
+});
+
+subtitleDelayDown.onclick = () => adjustSubtitleOffset(-0.25);
+subtitleDelayUp.onclick = () => adjustSubtitleOffset(0.25);
+subtitleDelayReset.onclick = resetSubtitleOffset;
+subtitleLoadBtn.onclick = () => {
+  subtitlesPopup.hidePopover?.();
   pickSubtitleFile();
 };
 

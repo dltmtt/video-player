@@ -17,7 +17,7 @@ import {
   toggleZoom,
 } from "./playback.js";
 import { playEpisode } from "./playlists.js";
-import { toggleSubtitles } from "./subtitles.js";
+import { adjustSubtitleOffset, toggleSubtitles } from "./subtitles.js";
 import { toggleTimeIndicator } from "./timeline.js";
 import { showVolumeFeedback, stepVolume, toggleMute } from "./volume.js";
 
@@ -139,6 +139,12 @@ document.addEventListener("keydown", (e) => {
       break;
     case "v": // Toggle subtitles
       toggleSubtitles();
+      break;
+    case "g": // Subtitles earlier
+      adjustSubtitleOffset(-0.25);
+      break;
+    case "h": // Subtitles later
+      adjustSubtitleOffset(0.25);
       break;
     case "c": // Toggle zoom
       toggleZoom();

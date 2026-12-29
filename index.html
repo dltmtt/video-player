@@ -124,6 +124,10 @@
           help
         </button>
       </div>
+      <div id="playlist-popup" popover="auto" aria-label="Playlist">
+        <div id="playlist-header"></div>
+        <ul id="playlist-list" role="list"></ul>
+      </div>
       <div
         id="action-feedback"
         class="material-symbols-rounded"
@@ -309,15 +313,33 @@
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        aria-label="Load subtitles"
-        class="material-symbols-rounded"
-        id="subtitles-btn"
-        title="Load subtitles (V)"
-      >
-        subtitles_off
-      </button>
+      <div id="subtitles-control">
+        <button
+          type="button"
+          aria-label="Subtitles"
+          popovertarget="subtitles-popup"
+          class="material-symbols-rounded"
+          id="subtitles-btn"
+          title="Subtitles (click for tracks &amp; sync, V to toggle)"
+        >
+          subtitles_off
+        </button>
+        <div id="subtitles-popup" popover="auto" aria-label="Subtitles">
+          <div id="subtitle-tracks"></div>
+          <div id="subtitle-sync" hidden>
+            <span>Sync</span>
+            <div class="sync-controls">
+              <button type="button" id="subtitle-delay-down" aria-label="Earlier by 0.25s">−0.25s</button>
+              <button type="button" id="subtitle-delay-reset" class="mono" title="Reset delay">0.00s</button>
+              <button type="button" id="subtitle-delay-up" aria-label="Later by 0.25s">+0.25s</button>
+            </div>
+          </div>
+          <button type="button" id="subtitle-load-btn">
+            <span class="material-symbols-rounded" aria-hidden="true">upload_file</span>
+            <span>Load file…</span>
+          </button>
+        </div>
+      </div>
       <button
         type="button"
         aria-label="Toggle zoom"
@@ -440,6 +462,8 @@
           <dd>Picture-in-Picture</dd>
           <dt><kbd>V</kbd></dt>
           <dd>Subtitles on/off, or load them</dd>
+          <dt><kbd>G</kbd> <kbd>H</kbd></dt>
+          <dd>Subtitle delay −/+0.25s</dd>
           <dt><kbd>T</kbd></dt>
           <dd>Elapsed/remaining time</dd>
         </dl>

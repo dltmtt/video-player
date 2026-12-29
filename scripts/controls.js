@@ -4,7 +4,9 @@ import {
   morePopup,
   pinBtn,
   player,
+  playlistPopup,
   speedPopup,
+  subtitlesPopup,
   topBar,
   video,
   videoScreen,
@@ -20,6 +22,8 @@ for (const event of ["pointermove", "pointerdown", "keydown"]) {
 document.addEventListener("fullscreenchange", showControls);
 speedPopup.addEventListener("toggle", showControls);
 morePopup.addEventListener("toggle", showControls);
+playlistPopup.addEventListener("toggle", showControls);
+subtitlesPopup.addEventListener("toggle", showControls);
 video.addEventListener("play", showControls);
 video.addEventListener("pause", showControls);
 
