@@ -26,6 +26,13 @@ export const continueWatchingList = document.querySelector("#continue-watching-l
 export const whatsNewBtn = document.querySelector("#whats-new-btn");
 export const startHelpBtn = document.querySelector("#start-help-btn");
 export const themeBtn = document.querySelector("#theme-btn");
+export const updateBanner = document.querySelector("#update-banner");
+export const updateBannerBtn = document.querySelector("#update-banner-btn");
+export const updateBannerDismiss = document.querySelector("#update-banner-dismiss");
+export const whatsNewDialog = document.querySelector("#whats-new");
+export const whatsNewTitle = document.querySelector("#whats-new-title");
+export const whatsNewList = document.querySelector("#whats-new-list");
+export const whatsNewCloseBtn = document.querySelector("#whats-new-close-btn");
 
 export const player = document.querySelector("#player");
 export const playBtn = document.querySelector("#play-btn");

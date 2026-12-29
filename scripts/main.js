@@ -13,6 +13,7 @@ import "./subtitles.js";
 import "./theme.js";
 import "./timeline.js";
 import "./volume.js";
+import "./whats-new.js";
 
 // SERVICE WORKER
 navigator.serviceWorker.register("service-worker.js");

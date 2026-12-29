@@ -35,6 +35,7 @@ const staticResourcesToCache = [
   "./scripts/timeline.js",
   "./scripts/utils.js",
   "./scripts/volume.js",
+  "./scripts/whats-new.js",
 ];
 
 self.addEventListener("install", (e) => {

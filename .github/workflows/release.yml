@@ -1,0 +1,91 @@
+# Automated release workflow for Tempo (GitHub Release, Chrome Web Store, Edge Add-ons).
+# Runs ONLY when a version tag (e.g. v2.0.0) is pushed, or when triggered manually.
+#
+# Optional repository secrets for automated store publishing:
+#   Chrome Web Store API v2:
+#     CWS_EXTENSION_ID
+#     CWS_PUBLISHER_ID
+#     CWS_SERVICE_ACCOUNT_JSON
+#   Microsoft Edge Add-ons Publish API v1.1:
+#     EDGE_PRODUCT_ID
+#     EDGE_CLIENT_ID
+#     EDGE_API_KEY
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CWS: ${{ secrets.CWS_EXTENSION_ID != '' && secrets.CWS_PUBLISHER_ID != '' && secrets.CWS_SERVICE_ACCOUNT_JSON != '' }}
+      HAS_EDGE: ${{ secrets.EDGE_PRODUCT_ID != '' && secrets.EDGE_CLIENT_ID != '' && secrets.EDGE_API_KEY != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate scripts and manifest
+        id: validate
+        run: |
+          node --check scripts/*.js service-worker.js
+          VERSION=$(node -p "require('./manifest.json').version")
+          DESC_LEN=$(node -p "require('./manifest.json').description.length")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$DESC_LEN" -gt 132 ]; then
+            echo "manifest.json description exceeds 132 chars ($DESC_LEN)" >&2
+            exit 1
+          fi
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_VERSION="${GITHUB_REF_NAME#v}"
+            if [ "$TAG_VERSION" != "$VERSION" ]; then
+              echo "Tag version ($TAG_VERSION) does not match manifest.json ($VERSION)" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Build extension package
+        run: |
+          mkdir -p dist
+          zip -r "dist/tempo-${{ steps.validate.outputs.version }}.zip" \
+            manifest.json index.html app.webmanifest service-worker.js \
+            icons/icon.svg icons/icon-180.png styles/ scripts/ \
+            -x '*.DS_Store'
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: "dist/tempo-${{ steps.validate.outputs.version }}.zip"
+          generate_release_notes: true
+
+      - name: Publish to Chrome Web Store
+        if: env.HAS_CWS == 'true'
+        uses: cssnr/webstore-publish-action@v1
+        with:
+          extension_id: ${{ secrets.CWS_EXTENSION_ID }}
+          publisher_id: ${{ secrets.CWS_PUBLISHER_ID }}
+          zip_file: "dist/tempo-${{ steps.validate.outputs.version }}.zip"
+          publish: "default"
+          json_data: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+
+      - name: Publish to Microsoft Edge Add-ons
+        if: env.HAS_EDGE == 'true'
+        uses: hamzahamidi/publish-to-edge-add-ons@v1
+        with:
+          product-id: ${{ secrets.EDGE_PRODUCT_ID }}
+          client-id: ${{ secrets.EDGE_CLIENT_ID }}
+          api-key: ${{ secrets.EDGE_API_KEY }}
+          zip: "dist/tempo-${{ steps.validate.outputs.version }}.zip"
