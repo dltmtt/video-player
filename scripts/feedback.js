@@ -111,7 +111,7 @@ export function showSkipFeedback(deltaSeconds) {
   if (wasHidden && !reduceMotion) {
     skipBadgeAnimation = seekSkipBadge.animate(
       [
-        { opacity: 0, scale: "0.5 0.85" },
+        { opacity: 1, scale: "0.45 0.73" },
         { opacity: 1, scale: "1 1" },
       ],
       { duration: 130, easing: "ease-out" },
@@ -120,6 +120,8 @@ export function showSkipFeedback(deltaSeconds) {
 
   skipTimeout = setTimeout(() => {
     skipTimeout = undefined;
+    // Reveal the native circular thumb underneath BEFORE shrinking the pill away
+    delete progressBar.dataset.skipping;
     skipAnimation = skipFeedback.animate(
       [{ opacity: 1 }, { opacity: 0 }],
       { duration: 180, easing: "ease-out" },
@@ -128,10 +130,11 @@ export function showSkipFeedback(deltaSeconds) {
       reduceMotion
         ? [{ opacity: 1 }, { opacity: 0 }]
         : [
-            { opacity: 1, scale: "1 1" },
-            { opacity: 0, scale: "0.5 0.85" },
+            { opacity: 1, scale: "1 1", offset: 0 },
+            { opacity: 1, scale: "0.38 0.73", offset: 0.7 },
+            { opacity: 0, scale: "0.35 0.73", offset: 1 },
           ],
-      { duration: 160, easing: "ease-in" },
+      { duration: 180, easing: "ease-in-out" },
     );
     skipBadgeAnimation.onfinish = hideSkipFeedback;
   }, 900);
