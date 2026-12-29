@@ -1,6 +1,13 @@
 :root {
   color-scheme: light dark;
 
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
   /* Light theme */
   --light: hsl(var(--hue) var(--saturation) var(--lightness));
   --text1-light: hsl(var(--hue) var(--saturation) 10%);
@@ -9,19 +16,21 @@
   --surface2-light: hsl(var(--hue) 20% 99%);
   --surface3-light: hsl(var(--hue) 20% 92%);
   --surface4-light: hsl(var(--hue) 20% 85%);
-  --shadow-light: hsl(var(--hue) 10% 20% / 17%);
+  --border-light: hsl(var(--hue) 18% 82%);
+  --shadow-light: hsl(var(--hue) 10% 20% / 14%);
 
   /* Dark theme */
   --dark: hsl(
     var(--hue) calc(var(--saturation) / 2) calc(var(--lightness) / 1.5)
   );
-  --text1-dark: hsl(var(--hue) 15% 85%);
-  --text2-dark: hsl(var(--hue) 5% 65%);
+  --text1-dark: hsl(var(--hue) 15% 88%);
+  --text2-dark: hsl(var(--hue) 6% 66%);
   --surface1-dark: hsl(var(--hue) 10% 10%);
-  --surface2-dark: hsl(var(--hue) 10% 15%);
-  --surface3-dark: hsl(var(--hue) 5% 20%);
-  --surface4-dark: hsl(var(--hue) 5% 25%);
-  --shadow-dark: hsl(var(--hue) 50% 3% / 95%);
+  --surface2-dark: hsl(var(--hue) 10% 14%);
+  --surface3-dark: hsl(var(--hue) 6% 20%);
+  --surface4-dark: hsl(var(--hue) 6% 26%);
+  --border-dark: hsl(var(--hue) 8% 24%);
+  --shadow-dark: hsl(var(--hue) 50% 3% / 65%);
 
   --main-color: light-dark(var(--light), var(--dark));
   --text1: light-dark(var(--text1-light), var(--text1-dark));
@@ -30,8 +39,25 @@
   --surface2: light-dark(var(--surface2-light), var(--surface2-dark));
   --surface3: light-dark(var(--surface3-light), var(--surface3-dark));
   --surface4: light-dark(var(--surface4-light), var(--surface4-dark));
+  --border: light-dark(var(--border-light), var(--border-dark));
   --surface-shadow: light-dark(var(--shadow-light), var(--shadow-dark));
   --boost-color: light-dark(hsl(32 85% 42%), hsl(38 90% 62%));
+
+  /* Overlays floating over video content */
+  --overlay-bg: rgb(14 15 18 / 72%);
+  --overlay-hover: rgb(255 255 255 / 16%);
+  --overlay-text: #f3f5f8;
+  --overlay-scrim-top: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 70%),
+    rgb(0 0 0 / 28%) 55%,
+    transparent
+  );
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
 
   accent-color: var(--main-color);
 }
