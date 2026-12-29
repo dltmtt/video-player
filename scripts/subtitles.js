@@ -1,4 +1,5 @@
 import { subtitlePicker, subtitlesBtn, video } from "./dom.js";
+import { showHud } from "./feedback.js";
 import { state } from "./state.js";
 import { getVideo, updateVideo } from "./storage.js";
 import { removeExtension, toFile } from "./utils.js";
@@ -147,6 +148,7 @@ export async function loadSubtitleFile(file) {
     if (id !== state.videoId) return;
 
     showSubtitles(subtitles.vtt, subtitles.label, true);
+    showHud(`Subtitles: ${subtitles.label}`, { icon: "subtitles" });
     // Nothing to store them with before a video is opened
     if (id) await updateVideo(id, { subtitles, subtitlesShowing: true });
   } catch (err) {
@@ -193,6 +195,9 @@ export function toggleSubtitles() {
     track.mode = anyShowing ? "disabled" : "showing";
   }
   if (state.videoId) updateVideo(state.videoId, { subtitlesShowing: !anyShowing });
+  showHud(anyShowing ? "Subtitles off" : "Subtitles on", {
+    icon: anyShowing ? "subtitles_off" : "subtitles",
+  });
 
   updateSubtitlesBtnState();
 }

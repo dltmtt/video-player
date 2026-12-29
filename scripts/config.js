@@ -6,6 +6,7 @@ export const preferences = {
   progressSaveInterval: 5000,
   doubleTapDelay: 300,
   actionFeedbackDuration: 500,
+  hudFeedbackDuration: 1200,
   controlsHideDelay: 3000,
   // Seconds before the next video of a folder starts (0 to start it right away)
   nextVideoCountdown: 10,

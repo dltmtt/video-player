@@ -1,5 +1,6 @@
 import { preferences } from "./config.js";
 import { muteBtn, video, volumeBar, volumeControl, volumePercentage } from "./dom.js";
+import { showHud } from "./feedback.js";
 import { clamp } from "./utils.js";
 
 let volumeFeedbackTimeout;
@@ -51,6 +52,11 @@ export function showVolumeFeedback() {
   volumeFeedbackTimeout = setTimeout(() => {
     delete volumeControl.dataset.visible;
   }, preferences.volumeFeedbackDuration);
+
+  const muted = video.muted || video.volume === 0;
+  showHud(muted ? "Muted" : `${Math.round(video.volume * 100)}%`, {
+    icon: muteBtn.textContent.trim(),
+  });
 }
 
 function updateVolumeControls() {

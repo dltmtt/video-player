@@ -1,9 +1,11 @@
 import { preferences } from "./config.js";
-import { help, helpCloseBtn, player, speedControls, video } from "./dom.js";
+import { help, helpCloseBtn, player, video } from "./dom.js";
 import {
   forward,
   replay,
+  setPlaybackRate,
   stepFrame,
+  stepPlaybackRate,
   toggleFullScreen,
   togglePictureInPicture,
   togglePlay,
@@ -51,12 +53,10 @@ document.addEventListener("keydown", (e) => {
       togglePlay();
       break;
     case "s": // Slow down
-      speedControls.stepDown();
-      speedControls.dispatchEvent(new Event("change"));
+      stepPlaybackRate(-1);
       break;
     case "d": // Speed up
-      speedControls.stepUp();
-      speedControls.dispatchEvent(new Event("change"));
+      stepPlaybackRate(1);
       break;
     case "z": // Rewind
     case "ArrowLeft":
@@ -86,13 +86,13 @@ document.addEventListener("keydown", (e) => {
       showVolumeFeedback();
       break;
     case "r": // Reset speed
-      video.playbackRate = video.defaultPlaybackRate;
+      setPlaybackRate(video.defaultPlaybackRate);
       break;
     case "t": // Toggle time indicator
       toggleTimeIndicator();
       break;
     case "a": // Preferred fast speed
-      video.playbackRate = preferences.speed;
+      setPlaybackRate(preferences.speed);
       break;
     case "v": // Toggle subtitles
       toggleSubtitles();

@@ -10,9 +10,9 @@ import {
   video,
   zoomBtn,
 } from "./dom.js";
-import { showFeedback } from "./feedback.js";
+import { showFeedback, showHud } from "./feedback.js";
 import { updateTimeIndicator } from "./timeline.js";
-import { clamp } from "./utils.js";
+import { clamp, formatSpeed } from "./utils.js";
 
 // PLAYBACK
 
@@ -110,18 +110,33 @@ export function stepFrame(direction) {
   // Aim at the middle of the frame: its edges can round to the neighboring one
   stepTarget = clamp(0, current + (direction + 0.5) * frameDuration, video.duration);
   video.currentTime = stepTarget;
+  showHud(direction > 0 ? "+1 frame" : "-1 frame", {
+    icon: direction > 0 ? "skip_next" : "skip_previous",
+  });
 }
 
 // Speed
+export function setPlaybackRate(rate, { announce = true } = {}) {
+  const clamped = clamp(0.1, Math.round(Number(rate) * 100) / 100, 16);
+  video.playbackRate = clamped;
+  speedControls.value = clamped.toFixed(2);
+  if (announce) {
+    showHud(formatSpeed(clamped), { icon: "speed" });
+  }
+}
+
+export function stepPlaybackRate(direction) {
+  setPlaybackRate(video.playbackRate + direction * 0.1);
+}
+
 video.onratechange = () => {
   speedControls.value = video.playbackRate.toFixed(2);
   updateTimeIndicator();
 };
 
 speedControls.onchange = () => {
-  // Caused by keyboard shortcuts
-  speedControls.value = Number.parseFloat(speedControls.value).toFixed(2);
-  video.playbackRate = clamp(0.1, speedControls.value, 16);
+  const parsed = Number.parseFloat(speedControls.value);
+  setPlaybackRate(Number.isFinite(parsed) ? parsed : video.playbackRate);
 };
 
 // Fullscreen
@@ -151,6 +166,9 @@ export function toggleZoom() {
   const zoomed = player.toggleAttribute("data-zoomed");
   zoomBtn.setAttribute("aria-pressed", zoomed);
   zoomBtn.textContent = zoomed ? "crop_free" : "zoom_out_map";
+  showHud(zoomed ? "Zoom: Fill" : "Zoom: Fit", {
+    icon: zoomed ? "crop_free" : "zoom_out_map",
+  });
 }
 
 // Picture-in-Picture

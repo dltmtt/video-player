@@ -71,6 +71,11 @@ export function removeExtension(fileName) {
   return fileName.replace(/\.[^.]+$/, "");
 }
 
+// 1 → "1×", 1.25 → "1.25×", 1.8 → "1.8×"
+export function formatSpeed(rate) {
+  return `${Number(Number(rate).toFixed(2))}×`;
+}
+
 // Dropped and picked files come as files, or as handles in Chromium
 export async function toFile(fileOrHandle) {
   return "getFile" in fileOrHandle ? fileOrHandle.getFile() : fileOrHandle;
