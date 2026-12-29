@@ -1,9 +1,20 @@
 import { preferences } from "./config.js";
-import { actionFeedback, hudFeedback, hudIcon, hudLabel, skipFeedback, skipSeconds } from "./dom.js";
+import {
+  actionFeedback,
+  hudFeedback,
+  hudIcon,
+  hudLabel,
+  progressBar,
+  seekSkipBadge,
+  skipFeedback,
+  video,
+} from "./dom.js";
+import { clamp } from "./utils.js";
 
 let actionFeedbackAnimation;
 let skipTimeout;
 let skipAnimation;
+let skipBadgeAnimation;
 let skipDirection = 0;
 let skipAccumulated = 0;
 let hudTimeout;
@@ -33,10 +44,10 @@ export function showFeedback(icon, horizontalPosition = 1 / 2) {
   };
 }
 
-// Show an accumulating side skip ripple (e.g. -10s → -20s → -30s)
+// Show accumulating skip seconds right above the seek bar thumb + subtle side chevrons
 export function showSkipFeedback(deltaSeconds) {
   const direction = deltaSeconds < 0 ? -1 : 1;
-  const nowVisible = !skipFeedback.hidden;
+  const nowVisible = !seekSkipBadge.hidden || !skipFeedback.hidden;
 
   if (nowVisible && skipDirection === direction) {
     skipAccumulated += deltaSeconds;
@@ -46,9 +57,6 @@ export function showSkipFeedback(deltaSeconds) {
   }
 
   skipFeedback.dataset.side = direction < 0 ? "left" : "right";
-  const sign = skipAccumulated < 0 ? "−" : "+";
-  skipSeconds.textContent = `${sign}${Math.abs(skipAccumulated)}s`;
-
   const chevron = direction < 0 ? "chevron_left" : "chevron_right";
   for (const el of skipFeedback.querySelectorAll(".skip-chevrons span")) {
     el.textContent = chevron;
@@ -60,9 +68,26 @@ export function showSkipFeedback(deltaSeconds) {
   void skipFeedback.offsetWidth;
   skipFeedback.classList.add("skip-pulse");
 
+  // Position accumulating seconds badge directly above the seek bar thumb
+  seekSkipBadge.textContent =
+    direction < 0 ? `« −${Math.abs(skipAccumulated)}s` : `+${Math.abs(skipAccumulated)}s »`;
+  seekSkipBadge.hidden = false;
+
+  const rect = progressBar.getBoundingClientRect();
+  const thumbSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const ratio =
+    Number.isFinite(video.duration) && video.duration > 0
+      ? clamp(0, video.currentTime / video.duration, 1)
+      : 0;
+  const thumbX = thumbSize / 2 + ratio * Math.max(0, rect.width - thumbSize);
+  const half = seekSkipBadge.offsetWidth / 2;
+  seekSkipBadge.style.left = `${clamp(half + 4, thumbX, Math.max(half + 4, rect.width - half - 4))}px`;
+
   clearTimeout(skipTimeout);
   skipAnimation?.cancel();
+  skipBadgeAnimation?.cancel();
   skipFeedback.style.opacity = "1";
+  seekSkipBadge.style.opacity = "1";
 
   skipTimeout = setTimeout(() => {
     skipTimeout = undefined;
@@ -70,14 +95,21 @@ export function showSkipFeedback(deltaSeconds) {
       [{ opacity: 1 }, { opacity: 0 }],
       { duration: 220, easing: "ease-out" },
     );
-    skipAnimation.onfinish = () => {
+    skipBadgeAnimation = seekSkipBadge.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 220, easing: "ease-out" },
+    );
+    skipBadgeAnimation.onfinish = () => {
       skipAnimation = undefined;
+      skipBadgeAnimation = undefined;
       skipFeedback.hidden = true;
+      seekSkipBadge.hidden = true;
       skipFeedback.style.opacity = "";
+      seekSkipBadge.style.opacity = "";
       skipDirection = 0;
       skipAccumulated = 0;
     };
-  }, 520);
+  }, 900);
 }
 
 // Show a compact top-center status pill (transient or persistent)

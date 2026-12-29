@@ -1,4 +1,4 @@
-import { previewTime, previewVideo, progressBar, seekPreview, video } from "./dom.js";
+import { previewTime, previewVideo, progressBar, seekPreview, seekSkipBadge, video } from "./dom.js";
 import { clamp, secondsToTime } from "./utils.js";
 
 let previewTarget = 0;
@@ -28,6 +28,7 @@ export function showSeekPreviewAt(targetTime, xPosition) {
   const rect = progressBar.getBoundingClientRect();
   previewTarget = clamp(0, targetTime, video.duration);
   previewTime.textContent = secondsToTime(previewTarget);
+  seekSkipBadge.hidden = true;
   seekPreview.hidden = false;
 
   // Keep the preview inside the window
