@@ -1,16 +1,18 @@
 import {
+  backBtn,
   dragPanel,
   dropOverlay,
   droppableElements,
   fileName,
   filePicker,
   message,
-  openBtn,
   player,
   previewVideo,
   video,
   videoPicker,
 } from "./dom.js";
+import { refreshContinueWatching } from "./continue-watching.js";
+import { stopHoldSpeed } from "./playback.js";
 import { openFiles, openFolder } from "./playlists.js";
 import { saveProgress } from "./progress.js";
 import { hideSeekPreview } from "./seek-preview.js";
@@ -106,7 +108,7 @@ export async function pickVideoFiles() {
 }
 
 filePicker.addEventListener("click", pickVideoFiles);
-openBtn.addEventListener("click", pickVideoFiles);
+backBtn.addEventListener("click", closeVideo);
 
 videoPicker.addEventListener("change", () => {
   if (videoPicker.files.length > 0) openFiles([...videoPicker.files]);
@@ -154,6 +156,48 @@ export async function openVideo(fileHandle, playlist = null) {
   function showPlayer() {
     dragPanel.hidden = true;
     player.hidden = false;
+    message.textContent = "Drop a video";
+  }
+}
+
+export async function closeVideo() {
+  stopHoldSpeed();
+
+  if (document.fullscreenElement) {
+    await document.exitFullscreen().catch(() => {});
+  }
+  if (document.pictureInPictureElement) {
+    await document.exitPictureInPicture().catch(() => {});
+  }
+
+  if (video.src) {
+    await saveProgress();
+    video.pause();
+    URL.revokeObjectURL(video.src);
+    video.removeAttribute("src");
+    video.load();
+    previewVideo.removeAttribute("src");
+    previewVideo.load();
+    clearSubtitles();
+  }
+
+  hideSeekPreview();
+  state.videoId = undefined;
+  state.currentVideo = null;
+  fileName.textContent = "";
+  message.textContent = "Drop a video";
+  document.title = "Tempo — Video Player";
+  await refreshContinueWatching();
+
+  const showStart = () => {
+    player.hidden = true;
+    dragPanel.hidden = false;
+  };
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.startViewTransition && !reduceMotion) {
+    document.startViewTransition(showStart);
+  } else {
+    showStart();
   }
 }
 

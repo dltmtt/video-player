@@ -120,6 +120,10 @@ function createListItem(entry) {
   return item;
 }
 
+export async function refreshContinueWatching() {
+  if (SUPPORTED) await renderList();
+}
+
 async function renderList() {
   const entries = (await getAllVideos())
     .filter((record) => record.listed && record.handle)

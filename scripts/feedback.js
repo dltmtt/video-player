@@ -10,7 +10,7 @@ let hudTimeout;
 let hudAnimation;
 let hudPersistent = false;
 
-// Flash a crisp YouTube-style icon over the center of the video
+// Flash a calm, readable icon over the center of the video
 export function showFeedback(icon, horizontalPosition = 1 / 2) {
   actionFeedback.textContent = icon;
   actionFeedback.style.left = `${horizontalPosition * 100}%`;
@@ -21,12 +21,12 @@ export function showFeedback(icon, horizontalPosition = 1 / 2) {
   actionFeedbackAnimation?.cancel();
   actionFeedbackAnimation = actionFeedback.animate(
     [
-      { opacity: 0, scale: reduceMotion ? 1 : 0.72, offset: 0 },
-      { opacity: 0.92, scale: 1, offset: 0.22 },
-      { opacity: 0.88, scale: reduceMotion ? 1 : 1.04, offset: 0.6 },
-      { opacity: 0, scale: reduceMotion ? 1 : 1.18, offset: 1 },
+      { opacity: 0, scale: reduceMotion ? 1 : 0.92, offset: 0 },
+      { opacity: 1, scale: 1, offset: 0.14 },
+      { opacity: 1, scale: 1, offset: 0.68 },
+      { opacity: 0, scale: 1, offset: 1 },
     ],
-    { duration: 440, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    { duration: 750, easing: "ease-out" },
   );
   actionFeedbackAnimation.onfinish = () => {
     actionFeedback.hidden = true;

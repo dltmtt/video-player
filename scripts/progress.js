@@ -53,10 +53,10 @@ video.addEventListener("timeupdate", () => {
 });
 
 export function saveProgress() {
-  if (video.ended || !restoredId || restoredId !== state.videoId) return;
+  if (video.ended || !restoredId || restoredId !== state.videoId) return Promise.resolve();
 
   // Everything is read before saving: another video may be opened right after
-  updateVideo(state.videoId, {
+  const saved = updateVideo(state.videoId, {
     name: state.currentVideo.name,
     handle: state.currentVideo.handle,
     // Set when the video was opened from a folder, to go on with the next one
@@ -70,6 +70,7 @@ export function saveProgress() {
     listed: true,
   });
   lastProgressSave = Date.now();
+  return saved;
 }
 
 // A finished video starts over next time, and has nothing left to continue

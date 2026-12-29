@@ -507,8 +507,7 @@ main,
     inline-size: 100%;
     block-size: 100%;
     background-color: #0e0f12;
-    transition-duration: var(--duration);
-    transition-property: scale, border-radius, border;
+    transition: filter var(--duration) ease-out;
     /* Don't zoom the page on double tap or select/callout on press-and-hold */
     touch-action: manipulation;
     user-select: none;
@@ -520,12 +519,12 @@ main,
   }
 
   &[data-file-hover] #video {
-    border-radius: 1rem;
-    border: medium solid var(--surface4);
+    filter: brightness(0.45) blur(4px);
+  }
 
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.75;
-    }
+  &[data-file-hover] #player-drop-hint {
+    opacity: 1;
+    visibility: visible;
   }
 
   &:fullscreen {
@@ -562,6 +561,37 @@ main,
 
     &:not([data-pinned], [data-idle]) #up-next {
       translate: 0 calc(-1 * var(--controls-height));
+    }
+  }
+}
+
+#player-drop-hint {
+  position: absolute;
+  inset: 1rem;
+  z-index: 3;
+  display: grid;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration) ease-out,
+    visibility var(--duration) ease-out;
+
+  .drop-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1.5px dashed rgb(255 255 255 / 55%);
+    border-radius: var(--radius-lg);
+    color: var(--overlay-text);
+    background-color: rgb(14 15 18 / 45%);
+    backdrop-filter: blur(6px);
+    font-weight: 500;
+
+    .material-symbols-rounded {
+      font-size: 2.25rem;
     }
   }
 }
@@ -691,19 +721,26 @@ main,
     pointer-events: auto;
     border-radius: var(--radius-pill);
     transition: var(--duration);
-    transition-property: background-color, color;
+    transition-property: background-color, color, font-variation-settings;
 
     &:not(:disabled):is(:hover, :focus-visible) {
+      color: white;
       background-color: var(--overlay-hover);
+      font-variation-settings: "FILL" 1;
     }
   }
 
-  #open-btn,
+  #back-btn,
   #help-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     block-size: 2.5rem;
     aspect-ratio: 1;
     border-radius: 50%;
     flex-shrink: 0;
+    font-size: 1.375rem;
+    color: rgb(255 255 255 / 82%);
   }
 
   #title-btn {
@@ -1137,7 +1174,7 @@ main,
     opacity: 1;
   }
 
-  &[data-boosted="true"] :is(#mute-btn, #volume-percentage) {
+  &[data-boosted="true"] #volume-percentage {
     color: var(--boost-color);
   }
 }

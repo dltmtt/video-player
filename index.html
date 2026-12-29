@@ -100,15 +100,21 @@
     <div class="droppable" id="player" hidden>
     <div id="screen">
       <video id="video" playsinline></video>
+      <div id="player-drop-hint" aria-hidden="true">
+        <div class="drop-frame">
+          <span class="material-symbols-rounded">video_file</span>
+          <span>Drop to play video or load subtitles</span>
+        </div>
+      </div>
       <div id="top-bar">
         <button
           type="button"
-          aria-label="Open video"
+          aria-label="Back to start screen"
           class="material-symbols-rounded"
-          id="open-btn"
-          title="Open video"
+          id="back-btn"
+          title="Back to start screen"
         >
-          folder_open
+          arrow_back
         </button>
         <button type="button" id="title-btn" aria-label="Current video" disabled>
           <span id="file-name"></span>
@@ -127,7 +133,7 @@
           id="help-btn"
           title="Keyboard shortcuts &amp; gestures (?)"
         >
-          help
+          keyboard
         </button>
       </div>
       <div id="playlist-popup" popover="auto" aria-label="Playlist">
