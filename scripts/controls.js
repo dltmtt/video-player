@@ -1,7 +1,7 @@
 import { preferences } from "./config.js";
 import {
   controls,
-  morePopup,
+  expandControlsBtn,
   pinBtn,
   player,
   playlistPopup,
@@ -21,11 +21,36 @@ for (const event of ["pointermove", "pointerdown", "keydown"]) {
 }
 document.addEventListener("fullscreenchange", showControls);
 speedPopup.addEventListener("toggle", showControls);
-morePopup.addEventListener("toggle", showControls);
 playlistPopup.addEventListener("toggle", showControls);
 subtitlesPopup.addEventListener("toggle", showControls);
 video.addEventListener("play", showControls);
 video.addEventListener("pause", showControls);
+video.addEventListener("emptied", () => setControlsExpanded(false));
+
+function setControlsExpanded(expanded) {
+  if (expanded) {
+    controls.dataset.expanded = "true";
+  } else {
+    delete controls.dataset.expanded;
+  }
+  expandControlsBtn.setAttribute("aria-expanded", String(expanded));
+  expandControlsBtn.textContent = expanded ? "chevron_right" : "chevron_left";
+  const label = expanded ? "Fewer controls" : "More controls";
+  expandControlsBtn.setAttribute("aria-label", label);
+  expandControlsBtn.title = label;
+}
+
+expandControlsBtn.addEventListener("click", () => {
+  setControlsExpanded(!("expanded" in controls.dataset));
+  showControls();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && controls.dataset.expanded === "true") {
+    setControlsExpanded(false);
+    showControls();
+  }
+});
 
 export function showControls() {
   delete player.dataset.idle;
@@ -43,6 +68,7 @@ function hideControls() {
   ) {
     return;
   }
+  setControlsExpanded(false);
   player.dataset.idle = "true";
 }
 

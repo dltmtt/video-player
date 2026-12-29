@@ -13,7 +13,7 @@ Tempo is a fast, private PWA and browser extension for watching lectures, course
 - **Playback speed popover** with one-tap presets and custom stepper (`0.1×` to `16×`), plus hold <kbd>Space</kbd> or press and hold the video for temporary `2×` speed
 - Compact on-screen HUD status pills and accumulating side skip ripples (`−10s`/`+10s`)
 - Frame-by-frame stepping (`,` and `.`), Picture-in-Picture, and zoom to fill
-- Unified top overlay bar (Back to start, title/playlist, Shortcuts) and single-row controls with a `⋯` overflow menu on narrow windows
+- Unified top overlay bar (Back to start, title/playlist, Shortcuts) and single-row controls with an inline expand toggle (`‹`/`›`) on narrow windows
 - Global Media Controls & OS Now Playing integration (artwork, scrubbing, dynamic window title)
 - Keeps the screen awake while playing
 - Works offline and registers as a handler for video files

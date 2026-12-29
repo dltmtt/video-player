@@ -7,7 +7,7 @@ export const RELEASE_NOTES = [
     highlights: [
       "Rebranded to Tempo with a clean start screen, Auto/Light/Dark theme switcher, and richer Continue watching cards.",
       "Paired system-ui with JetBrains Mono for timecodes, speed, and shortcuts.",
-      "Unified top hover overlay bar with Back to start, title/playlist trigger, and shortcuts — keeping controls on a single row at narrow widths with a More menu.",
+      "Unified top hover overlay bar with Back to start, title/playlist trigger, and shortcuts — keeping controls on a single row at narrow widths with an inline expand toggle.",
       "Added a playlist popover with thumbnails, progress bars, and episode metadata.",
       "Added a multi-track subtitle switcher and subtitle sync delay (G/H for ±0.25s).",
       "Calmer center feedback icon, accumulating side skip ripples, and 0–9 jump-to-percent shortcuts.",

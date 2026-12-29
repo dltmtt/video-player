@@ -397,36 +397,16 @@
       >
         keep
       </button>
-      <div id="more-control">
-        <button
-          type="button"
-          id="more-btn"
-          popovertarget="more-popup"
-          class="material-symbols-rounded"
-          aria-label="More controls"
-          title="More controls"
-        >
-          more_vert
-        </button>
-        <div id="more-popup" popover="auto" aria-label="More controls">
-          <button type="button" id="more-replay-btn" class="more-item">
-            <span class="material-symbols-rounded" aria-hidden="true">replay_10</span>
-            <span>Rewind 10s</span>
-          </button>
-          <button type="button" id="more-forward-btn" class="more-item">
-            <span class="material-symbols-rounded" aria-hidden="true">forward_10</span>
-            <span>Forward 10s</span>
-          </button>
-          <button type="button" id="more-zoom-btn" class="more-item" aria-pressed="false">
-            <span class="material-symbols-rounded" aria-hidden="true">zoom_out_map</span>
-            <span id="more-zoom-label">Zoom to fill</span>
-          </button>
-          <button type="button" id="more-pip-btn" class="more-item" aria-pressed="false">
-            <span class="material-symbols-rounded" aria-hidden="true">picture_in_picture_alt</span>
-            <span>Picture-in-Picture</span>
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        id="expand-controls-btn"
+        class="material-symbols-rounded"
+        aria-expanded="false"
+        aria-label="More controls"
+        title="More controls"
+      >
+        chevron_left
+      </button>
       <button
         type="button"
         aria-label="Toggle fullscreen"

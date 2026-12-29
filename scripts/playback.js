@@ -2,12 +2,6 @@ import { preferences } from "./config.js";
 import {
   forwardBtn,
   fullscreenBtn,
-  moreForwardBtn,
-  morePipBtn,
-  morePopup,
-  moreReplayBtn,
-  moreZoomBtn,
-  moreZoomLabel,
   pipBtn,
   playBtn,
   player,
@@ -62,8 +56,6 @@ export function togglePlay() {
 // Skip
 replayBtn.onclick = replay;
 forwardBtn.onclick = forward;
-moreReplayBtn.onclick = replay;
-moreForwardBtn.onclick = forward;
 
 export function replay() {
   video.currentTime = Math.max(video.currentTime - preferences.timeSkip, 0);
@@ -261,40 +253,21 @@ export function toggleFullScreen() {
 
 // Zoom
 zoomBtn.onclick = toggleZoom;
-moreZoomBtn.onclick = () => {
-  toggleZoom();
-  morePopup.hidePopover?.();
-};
 
 export function toggleZoom() {
   const zoomed = player.toggleAttribute("data-zoomed");
   const icon = zoomed ? "crop_free" : "zoom_out_map";
   zoomBtn.setAttribute("aria-pressed", zoomed);
   zoomBtn.textContent = icon;
-  moreZoomBtn.setAttribute("aria-pressed", zoomed);
-  const moreIcon = moreZoomBtn.querySelector(".material-symbols-rounded");
-  if (moreIcon) moreIcon.textContent = icon;
-  moreZoomLabel.textContent = zoomed ? "Fit to screen" : "Zoom to fill";
   showHud(zoomed ? "Zoom: Fill" : "Zoom: Fit", { icon });
 }
 
 // Picture-in-Picture
 // Not available in every browser, like Firefox
 pipBtn.hidden = !document.pictureInPictureEnabled;
-morePipBtn.hidden = !document.pictureInPictureEnabled;
 pipBtn.onclick = togglePictureInPicture;
-morePipBtn.onclick = () => {
-  togglePictureInPicture();
-  morePopup.hidePopover?.();
-};
-video.addEventListener("enterpictureinpicture", () => {
-  pipBtn.setAttribute("aria-pressed", true);
-  morePipBtn.setAttribute("aria-pressed", true);
-});
-video.addEventListener("leavepictureinpicture", () => {
-  pipBtn.setAttribute("aria-pressed", false);
-  morePipBtn.setAttribute("aria-pressed", false);
-});
+video.addEventListener("enterpictureinpicture", () => pipBtn.setAttribute("aria-pressed", true));
+video.addEventListener("leavepictureinpicture", () => pipBtn.setAttribute("aria-pressed", false));
 
 export function togglePictureInPicture() {
   if (document.pictureInPictureElement) {
