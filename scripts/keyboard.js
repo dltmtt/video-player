@@ -14,7 +14,7 @@ import {
 import { playEpisode } from "./playlists.js";
 import { toggleSubtitles } from "./subtitles.js";
 import { toggleTimeIndicator } from "./timeline.js";
-import { setVolume, showVolumeFeedback, toggleMute } from "./volume.js";
+import { showVolumeFeedback, stepVolume, toggleMute } from "./volume.js";
 
 // KEYBOARD SHORTCUTS
 document.addEventListener("keydown", (e) => {
@@ -76,9 +76,7 @@ document.addEventListener("keydown", (e) => {
       // The speed input uses these keys itself
       if (document.activeElement.tagName === "INPUT") break;
       e.preventDefault();
-      setVolume(
-        (video.muted ? 0 : video.volume) + (e.key === "ArrowUp" ? 1 : -1) * preferences.volumeStep,
-      );
+      stepVolume(e.key === "ArrowUp" ? 1 : -1);
       showVolumeFeedback();
       break;
     case "m": // Toggle mute

@@ -9,7 +9,7 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Open a folder to watch its videos in order, like episodes: the next one starts after a short countdown, subtitles named like the videos are loaded automatically, and reopening the folder resumes where you left off (Chromium browsers only)
 - Drop or choose several videos at once to play them in the same way, one after the other, each with the subtitles named like it
 - Frame preview and time when hovering over the seek bar
-- Volume and playback speed (0.1x to 16x) controls, with the volume remembered
+- Volume (with audio boost up to 300%) and playback speed (0.1x to 16x) controls, with the volume remembered
 - Picture-in-Picture and zoom to fill the screen
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - Global Media Controls & OS Now Playing integration (artwork, scrubbing, and video name in the window title)
@@ -52,7 +52,7 @@ The following keyboard shortcuts are supported:
 |           <kbd>Z</kbd><br><kbd>&larr;</kbd>            | Rewind 10 seconds     |
 |           <kbd>X</kbd><br><kbd>&rarr;</kbd>            | Forward 10 seconds    |
 |             <kbd>,</kbd><br><kbd>.</kbd>             | Previous/next frame (pauses the video) |
-|         <kbd>&uarr;</kbd><br><kbd>&darr;</kbd>         | Volume up/down        |
+|         <kbd>&uarr;</kbd><br><kbd>&darr;</kbd>         | Volume up/down (up to 300%) |
 |                      <kbd>M</kbd>                      | Toggle mute           |
 |                      <kbd>R</kbd>                      | Reset default speed   |
 |                      <kbd>T</kbd>                      | Toggle time/remaining |

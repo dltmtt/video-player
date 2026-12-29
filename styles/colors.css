@@ -31,6 +31,7 @@
   --surface3: light-dark(var(--surface3-light), var(--surface3-dark));
   --surface4: light-dark(var(--surface4-light), var(--surface4-dark));
   --surface-shadow: light-dark(var(--shadow-light), var(--shadow-dark));
+  --boost-color: light-dark(hsl(32 85% 42%), hsl(38 90% 62%));
 
   accent-color: var(--main-color);
 }

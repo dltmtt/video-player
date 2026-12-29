@@ -171,14 +171,14 @@
           volume_up
         </button>
         <div id="volume-popup">
-          <output for="volume-bar" id="volume-percentage">100</output>
+          <output for="volume-bar" id="volume-percentage">100%</output>
           <input
             type="range"
             aria-label="Volume"
-            value="1"
+            value="20"
             min="0"
-            max="1"
-            step="0.05"
+            max="40"
+            step="1"
             tabindex="-1"
             id="volume-bar"
           />
@@ -293,7 +293,7 @@
         <h3>Sound and view</h3>
         <dl>
           <dt><kbd>↑</kbd> <kbd>↓</kbd></dt>
-          <dd>Volume up/down</dd>
+          <dd>Volume up/down (up to 300%)</dd>
           <dt><kbd>M</kbd></dt>
           <dd>Mute</dd>
           <dt><kbd>F</kbd> <kbd>Enter</kbd></dt>
