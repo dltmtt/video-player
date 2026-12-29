@@ -63,44 +63,36 @@
           close
         </button>
       </div>
-      <header id="brand">
-        <img src="icons/icon.svg" alt="" width="40" height="40" />
-        <h1>Tempo</h1>
-        <p id="tagline">Fast, private player for lectures and videos</p>
-      </header>
-      <div id="dropzone">
-        <p id="message" aria-live="polite">Drop a video, folder, or subtitles</p>
-        <div id="pickers">
-          <button type="button" id="file-picker">
-            <span class="material-symbols-rounded" aria-hidden="true">movie</span>
-            <span>Choose file</span>
-          </button>
-          <button type="button" id="folder-picker" hidden>
-            <span class="material-symbols-rounded" aria-hidden="true">folder_open</span>
-            <span>Choose folder</span>
-          </button>
+      <header id="start-header">
+        <div id="brand">
+          <img src="icons/icon.svg" alt="" width="24" height="24" />
+          <span>Tempo</span>
         </div>
-        <p id="start-hints">Offline · Stays on your device · Press <kbd>?</kbd> for shortcuts</p>
+        <div id="theme-switcher" role="group" aria-label="Theme">
+          <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+        </div>
+      </header>
+      <div id="start-center">
+        <h1 id="message" aria-live="polite">Drop a video</h1>
+        <div id="pickers">
+          <button type="button" id="file-picker">Choose file</button>
+          <button type="button" id="folder-picker" hidden>Choose folder</button>
+        </div>
+        <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
+        <section
+          id="continue-watching"
+          aria-labelledby="continue-watching-title"
+          hidden
+        >
+          <h2 id="continue-watching-title">Continue watching</h2>
+          <ul id="continue-watching-list" role="list"></ul>
+        </section>
       </div>
-      <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
-      <section
-        id="continue-watching"
-        aria-labelledby="continue-watching-title"
-        hidden
-      >
-        <h2 id="continue-watching-title">Continue watching</h2>
-        <ul id="continue-watching-list" role="list"></ul>
-      </section>
       <footer id="start-footer">
         <button type="button" id="whats-new-btn" class="mono">v2.0.0</button>
-        <button type="button" id="start-help-btn">
-          <span class="material-symbols-rounded" aria-hidden="true">keyboard</span>
-          <span>Shortcuts</span>
-        </button>
-        <button type="button" id="theme-btn" aria-label="Toggle theme">
-          <span class="material-symbols-rounded" aria-hidden="true">light_mode</span>
-          <span class="theme-label">Theme</span>
-        </button>
+        <button type="button" id="start-help-btn">Shortcuts (?)</button>
       </footer>
     </div>
     <div id="drop-overlay" hidden></div>
