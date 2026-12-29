@@ -21,7 +21,7 @@ import {
   video,
   zoomBtn,
 } from "./dom.js";
-import { hideHud, showFeedback, showHud } from "./feedback.js";
+import { hideHud, showFeedback, showHud, showSkipFeedback } from "./feedback.js";
 import { updateTimeIndicator } from "./timeline.js";
 import { clamp, formatSpeed } from "./utils.js";
 
@@ -67,12 +67,12 @@ moreForwardBtn.onclick = forward;
 
 export function replay() {
   video.currentTime = Math.max(video.currentTime - preferences.timeSkip, 0);
-  showFeedback("replay_10", 1 / 6);
+  showSkipFeedback(-preferences.timeSkip);
 }
 
 export function forward() {
   video.currentTime = Math.min(video.currentTime + preferences.timeSkip, video.duration);
-  showFeedback("forward_10", 5 / 6);
+  showSkipFeedback(preferences.timeSkip);
 }
 
 // Frame by frame

@@ -130,6 +130,14 @@
         aria-hidden="true"
         hidden
       ></div>
+      <div id="skip-feedback" aria-hidden="true" hidden>
+        <div class="skip-chevrons">
+          <span class="material-symbols-rounded">chevron_right</span>
+          <span class="material-symbols-rounded">chevron_right</span>
+          <span class="material-symbols-rounded">chevron_right</span>
+        </div>
+        <span id="skip-seconds" class="mono"></span>
+      </div>
       <div
         id="hud-feedback"
         role="status"
@@ -405,6 +413,8 @@
           <dd>Rewind 10 seconds</dd>
           <dt><kbd>→</kbd> <kbd>X</kbd></dt>
           <dd>Forward 10 seconds</dd>
+          <dt><kbd>0</kbd>–<kbd>9</kbd></dt>
+          <dd>Jump to 0%–90%</dd>
           <dt><kbd>,</kbd> <kbd>.</kbd></dt>
           <dd>Previous/next frame</dd>
           <dt><kbd>S</kbd> <kbd>D</kbd></dt>

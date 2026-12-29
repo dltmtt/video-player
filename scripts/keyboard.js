@@ -1,5 +1,7 @@
 import { preferences } from "./config.js";
 import { help, helpBtn, helpCloseBtn, player, startHelpBtn, video } from "./dom.js";
+import { showHud } from "./feedback.js";
+import { secondsToTime } from "./utils.js";
 import {
   forward,
   isHoldSpeedActive,
@@ -69,6 +71,15 @@ document.addEventListener("keydown", (e) => {
   // Sometimes somehow when a button is pressed, an element is focused
   if (e.key !== " " && document.activeElement.tagName !== "INPUT") {
     document.activeElement.blur();
+  }
+
+  // Number keys 0-9 jump to 0%-90% of the video
+  if (key >= "0" && key <= "9" && Number.isFinite(video.duration) && video.duration > 0) {
+    const percent = Number(key) * 10;
+    const target = (Number(key) / 10) * video.duration;
+    video.currentTime = target;
+    showHud(`${percent}% · ${secondsToTime(target)}`, { icon: "schedule" });
+    return;
   }
 
   switch (key) {
