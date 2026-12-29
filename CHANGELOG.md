@@ -9,10 +9,10 @@ Starting with version **2.0.0**, this project adheres to [Semantic Versioning](h
 
 ### Added
 - Rebranded to **Tempo — Video Player**, designed for lectures, courses, and everyday videos.
-- Redesigned welcome screen with brand header, dropzone card, richer Continue Watching cards (time remaining badge, folder label, hover remove button), and a theme toggle (System/Light/Dark override without flicker).
-- Unified top overlay bar showing Open, video title (with playlist badge when in a folder or playlist), and Shortcuts on all viewports, hiding automatically during playback.
+- Clean start screen with an **Auto / Light / Dark** theme switcher (no flicker) and richer Continue Watching cards (time remaining badge, folder label, hover remove button).
+- Unified top overlay bar showing Back to start, video title (with playlist badge when in a folder or playlist), and Shortcuts (`keyboard` icon) on all viewports, hiding automatically during playback.
 - Single-row bottom controls at narrow desktop widths, folding secondary actions into a `⋯` overflow popover instead of wrapping onto two lines.
-- Playlist/episode popover when clicking the title in a folder or multi-file playlist, showing watched progress bars and one-click jumping.
+- Playlist popover when clicking the title in a folder or multi-file playlist, showing episode thumbnails, progress bars, metadata, and one-click jumping.
 - Multi-track subtitle switcher popover (choose any matched folder track, turn subtitles off, or load an external file) and subtitle timing sync delay (`G` / `H` for `−0.25s` / `+0.25s`), persisted per video.
 - Accumulating side skip ripple animations (`−10s` / `−20s` / `+30s`) with chevron waves.
 - `0`–`9` keyboard shortcuts to jump to 0%–90% of the video.
@@ -22,8 +22,8 @@ Starting with version **2.0.0**, this project adheres to [Semantic Versioning](h
 ### Changed
 - Paired `system-ui` for UI text and subtitles with `JetBrains Mono` for timecodes, speed, volume percentages, and shortcut badges.
 - Unified surface, border, radius, and overlay tokens across the app.
-- Removed the persistent background highlight on the playback speed button when speed differs from `1×`.
-- Upgraded center feedback icons to a crisper YouTube-style pop-and-fade animation.
+- Removed the persistent background highlight on the playback speed button when speed differs from `1×`, and kept the volume button icon neutral when audio boost is active.
+- Calmer, longer-lasting center feedback icon and dim/blur in-player drag-and-drop overlay.
 - Moved the keyboard shortcuts dialog outside the player container so it can be opened directly from the welcome screen.
 
 ## [1.7.0] — 2026-12-29

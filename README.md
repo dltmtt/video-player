@@ -4,16 +4,16 @@ Tempo is a fast, private PWA and browser extension for watching lectures, course
 
 ## Features
 
-- System/Light/Dark theme with a quick toggle on the start screen
-- Redesigned start screen with dropzone, Continue watching cards (time remaining, folder label, thumbnails), and one-click resume (Chromium browsers)
-- Open a folder or pick several videos at once to play them in order, with previous/next buttons, an Up Next countdown, and a **playlist popover** (click the title)
+- **Auto / Light / Dark** theme switcher on the start screen
+- Clean start screen with Continue watching cards (time remaining, folder label, thumbnails) and one-click resume (Chromium browsers)
+- Open a folder or pick several videos at once to play them in order, with previous/next buttons, an Up Next countdown, and a **playlist popover** (click the title) with thumbnails and progress bars
 - Subtitles & captions (`.vtt`, `.srt` via picker or drag-and-drop), remembered per video, auto-matched by name and browser language in playlists, with a **multi-track switcher** and **sync delay** (`G`/`H` for `−/+0.25s`)
 - Frame preview when hovering the seek bar, plus swipe left/right on touch screens to scrub with live preview
 - Volume control with **audio boost up to 300%** (remembered)
 - **Playback speed popover** with one-tap presets and custom stepper (`0.1×` to `16×`), plus hold <kbd>Space</kbd> or press and hold the video for temporary `2×` speed
 - Compact on-screen HUD status pills and accumulating side skip ripples (`−10s`/`+10s`)
 - Frame-by-frame stepping (`,` and `.`), Picture-in-Picture, and zoom to fill
-- Unified top overlay bar (Open, title/playlist, Shortcuts) and single-row controls with a `⋯` overflow menu on narrow windows
+- Unified top overlay bar (Back to start, title/playlist, Shortcuts) and single-row controls with a `⋯` overflow menu on narrow windows
 - Global Media Controls & OS Now Playing integration (artwork, scrubbing, dynamic window title)
 - Keeps the screen awake while playing
 - Works offline and registers as a handler for video files

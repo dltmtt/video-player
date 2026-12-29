@@ -133,13 +133,25 @@ video.addEventListener("loadstart", () => {
   playlistChevron.hidden = false;
 });
 
+function formatPlaylistRemaining(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  if (hours > 0) return `${hours}h ${minutes}m left`;
+  if (minutes > 0) return `${minutes}m left`;
+  return `${total}s left`;
+}
+
 async function renderPlaylistPopover() {
   const playlist = state.currentVideo?.playlist;
   if (!playlist) return;
 
-  playlistHeader.textContent = playlist.folder
-    ? `${playlist.folder.name} (${playlist.files.length})`
-    : `Playlist (${playlist.files.length})`;
+  const headerTitle = document.createElement("span");
+  headerTitle.textContent = playlist.folder ? playlist.folder.name : "Playlist";
+  const headerCount = document.createElement("span");
+  headerCount.className = "playlist-count mono";
+  headerCount.textContent = `${playlist.index + 1} / ${playlist.files.length}`;
+  playlistHeader.replaceChildren(headerTitle, headerCount);
 
   const savedByName = new Map();
   for (const record of await getAllVideos()) {
@@ -164,32 +176,64 @@ async function renderPlaylistPopover() {
     btn.type = "button";
     btn.className = "playlist-item";
     const name = removeExtension(file.name);
-    if (i === playlist.index) btn.setAttribute("aria-current", "true");
-
-    const num = document.createElement("span");
-    num.className = "playlist-index mono";
-    num.textContent = String(i + 1);
-
-    const textWrap = document.createElement("div");
-    textWrap.className = "playlist-item-text";
-
-    const label = document.createElement("span");
-    label.className = "playlist-item-name";
-    label.textContent = name;
-    textWrap.append(label);
+    const isCurrent = i === playlist.index;
+    if (isCurrent) btn.setAttribute("aria-current", "true");
 
     const saved = savedByName.get(name);
+
+    const thumb = document.createElement("div");
+    thumb.className = "playlist-thumb";
+    if (saved?.thumbnail) {
+      const img = document.createElement("img");
+      img.src = saved.thumbnail;
+      img.alt = "";
+      thumb.append(img);
+    } else {
+      const num = document.createElement("span");
+      num.className = "playlist-thumb-index mono";
+      num.textContent = String(i + 1).padStart(2, "0");
+      thumb.append(num);
+    }
+
+    if (isCurrent) {
+      const badge = document.createElement("span");
+      badge.className = "playlist-playing-badge material-symbols-rounded";
+      badge.setAttribute("aria-hidden", "true");
+      badge.textContent = "play_arrow";
+      thumb.append(badge);
+    }
+
     if (saved) {
       const progress = document.createElement("progress");
       progress.value = saved.time;
       progress.max = saved.duration;
-      textWrap.append(progress);
+      thumb.append(progress);
     }
 
-    btn.append(num, textWrap);
+    const info = document.createElement("div");
+    info.className = "playlist-item-info";
+
+    const label = document.createElement("span");
+    label.className = "playlist-item-name";
+    label.textContent = name;
+
+    const meta = document.createElement("span");
+    meta.className = "playlist-item-meta";
+    if (isCurrent) {
+      meta.textContent = "Now playing";
+    } else if (saved && saved.time < saved.duration) {
+      meta.textContent = formatPlaylistRemaining(saved.duration - saved.time);
+    } else if (i === playlist.index + 1) {
+      meta.textContent = "Up next";
+    } else {
+      meta.textContent = `Video ${i + 1}`;
+    }
+
+    info.append(label, meta);
+    btn.append(thumb, info);
     btn.onclick = () => {
       playlistPopup.hidePopover?.();
-      if (i !== playlist.index) playEpisode(i - playlist.index);
+      if (!isCurrent) playEpisode(i - playlist.index);
     };
 
     li.append(btn);
