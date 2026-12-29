@@ -7,6 +7,7 @@ import {
 import { openVideo } from "./files.js";
 import { listFolder } from "./playlists.js";
 import { getAllVideos, updateVideo } from "./storage.js";
+import { formatRemaining } from "./utils.js";
 
 // CONTINUE WATCHING
 // Videos started but not finished: the saved videos that are "listed" (see
@@ -51,15 +52,6 @@ async function openEntry(entry) {
     message.textContent = `“${entry.name}” was moved or deleted`;
     await unlist(entry.id);
   }
-}
-
-function formatRemaining(seconds) {
-  const total = Math.max(0, Math.round(seconds));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  if (hours > 0) return `${hours}h ${minutes}m left`;
-  if (minutes > 0) return `${minutes}m left`;
-  return `${total}s left`;
 }
 
 function createListItem(entry) {

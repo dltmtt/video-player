@@ -4,6 +4,7 @@ import { getBasePlaybackRate } from "./playback.js";
 import { state } from "./state.js";
 import { getVideo, updateVideo } from "./storage.js";
 import { updateTimeline } from "./timeline.js";
+import { captureVideoFrame } from "./utils.js";
 
 // SAVED PROGRESS
 const THUMBNAIL_WIDTH = 320;
@@ -66,7 +67,9 @@ export function saveProgress() {
     playbackRate: getBasePlaybackRate(),
     timeIndicator: timeIndicatorToggle.dataset.state,
     // Only shown in the list, which needs a handle to reopen the video
-    thumbnail: state.currentVideo.handle ? captureThumbnail() : undefined,
+    thumbnail: state.currentVideo.handle
+      ? captureVideoFrame(video, THUMBNAIL_WIDTH, 0.7)?.dataUrl
+      : undefined,
     listed: true,
   });
   lastProgressSave = Date.now();
@@ -77,15 +80,3 @@ export function saveProgress() {
 video.addEventListener("ended", () => {
   updateVideo(state.videoId, { time: 0, listed: false });
 });
-
-function captureThumbnail() {
-  if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) {
-    return undefined;
-  }
-
-  const canvas = document.createElement("canvas");
-  canvas.width = THUMBNAIL_WIDTH;
-  canvas.height = (THUMBNAIL_WIDTH * video.videoHeight) / video.videoWidth;
-  canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", 0.7);
-}

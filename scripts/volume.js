@@ -34,11 +34,10 @@ let internalVolumeChange = false;
 
 function ensureAudioGraph() {
   if (audioContext) return true;
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return false;
+  if (!("AudioContext" in window)) return false;
 
   try {
-    audioContext = new AudioCtx();
+    audioContext = new AudioContext();
     sourceNode = audioContext.createMediaElementSource(video);
     gainNode = audioContext.createGain();
     compressorNode = audioContext.createDynamicsCompressor();

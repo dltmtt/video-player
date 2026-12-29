@@ -18,7 +18,7 @@ import { saveProgress } from "./progress.js";
 import { hideSeekPreview } from "./seek-preview.js";
 import { state } from "./state.js";
 import { clearSubtitles, restoreSubtitles } from "./subtitles.js";
-import { computeFileSignature, removeExtension, toFile } from "./utils.js";
+import { computeFileSignature, removeExtension, toFile, transitionView } from "./utils.js";
 
 // OPENING FILES
 // Also used for folder entries, which only have a name
@@ -145,12 +145,7 @@ export async function openVideo(fileHandle, playlist = null) {
   // If the fonts are not loaded in 100ms, show the player anyway
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   Promise.race([document.fonts.ready, wait(100)]).then(() => {
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (document.startViewTransition && !reduceMotion) {
-      document.startViewTransition(showPlayer);
-    } else {
-      showPlayer();
-    }
+    transitionView(showPlayer);
   });
 
   function showPlayer() {
@@ -189,16 +184,10 @@ export async function closeVideo() {
   document.title = "Tempo — Video Player";
   await refreshContinueWatching();
 
-  const showStart = () => {
+  transitionView(() => {
     player.hidden = true;
     dragPanel.hidden = false;
-  };
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (document.startViewTransition && !reduceMotion) {
-    document.startViewTransition(showStart);
-  } else {
-    showStart();
-  }
+  });
 }
 
 window.launchQueue?.setConsumer((launchParams) => {

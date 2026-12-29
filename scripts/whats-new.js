@@ -9,8 +9,10 @@ import {
   whatsNewList,
   whatsNewTitle,
 } from "./dom.js";
+import { setupDialog } from "./utils.js";
 
 const VERSION_STORAGE_KEY = "tempo-version";
+const { open: showWhatsNew } = setupDialog(whatsNewDialog, whatsNewCloseBtn);
 
 function markVersionSeen() {
   try {
@@ -37,16 +39,7 @@ function renderNotes() {
 function openWhatsNew() {
   renderNotes();
   markVersionSeen();
-  if (!whatsNewDialog.open) {
-    whatsNewDialog.removeAttribute("data-closing");
-    whatsNewDialog.showModal();
-    whatsNewDialog.focus();
-  }
-}
-
-function closeWhatsNew() {
-  if (!whatsNewDialog.open) return;
-  whatsNewDialog.close();
+  showWhatsNew();
 }
 
 // Show a non-blocking banner on the start screen only after an upgrade (not on first install)
@@ -64,18 +57,3 @@ try {
 whatsNewBtn?.addEventListener("click", openWhatsNew);
 updateBannerBtn?.addEventListener("click", openWhatsNew);
 updateBannerDismiss?.addEventListener("click", markVersionSeen);
-whatsNewCloseBtn?.addEventListener("click", closeWhatsNew);
-
-// Fallback for Safari, which doesn't support closedby="any" yet
-if (whatsNewDialog && !("closedBy" in HTMLDialogElement.prototype)) {
-  whatsNewDialog.addEventListener("click", (e) => {
-    if (e.target !== whatsNewDialog) return;
-    const rect = whatsNewDialog.getBoundingClientRect();
-    const inside =
-      rect.top <= e.clientY &&
-      e.clientY <= rect.bottom &&
-      rect.left <= e.clientX &&
-      e.clientX <= rect.right;
-    if (!inside) closeWhatsNew();
-  });
-}

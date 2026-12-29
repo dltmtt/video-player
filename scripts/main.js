@@ -17,6 +17,3 @@ import "./whats-new.js";
 
 // SERVICE WORKER
 navigator.serviceWorker.register("service-worker.js");
-
-// The start screen has no icons: load their font now so it gets cached for offline use
-document.fonts.load('1em "Material Symbols Rounded"');

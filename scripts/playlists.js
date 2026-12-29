@@ -23,7 +23,7 @@ import { loadSubtitleFile } from "./subtitles.js";
 import { state } from "./state.js";
 import { getAllVideos, updateVideo } from "./storage.js";
 import { isSubtitleFile } from "./subtitles.js";
-import { computeFileSignature, removeExtension, toFile } from "./utils.js";
+import { computeFileSignature, formatRemaining, removeExtension, toFile } from "./utils.js";
 
 // PLAYLISTS
 // Several videos, from a folder or dropped or picked together, play in order
@@ -133,15 +133,6 @@ video.addEventListener("loadstart", () => {
   playlistChevron.hidden = false;
 });
 
-function formatPlaylistRemaining(seconds) {
-  const total = Math.max(0, Math.round(seconds));
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  if (hours > 0) return `${hours}h ${minutes}m left`;
-  if (minutes > 0) return `${minutes}m left`;
-  return `${total}s left`;
-}
-
 async function renderPlaylistPopover() {
   const playlist = state.currentVideo?.playlist;
   if (!playlist) return;
@@ -222,7 +213,7 @@ async function renderPlaylistPopover() {
     if (isCurrent) {
       meta.textContent = "Now playing";
     } else if (saved && saved.time < saved.duration) {
-      meta.textContent = formatPlaylistRemaining(saved.duration - saved.time);
+      meta.textContent = formatRemaining(saved.duration - saved.time);
     } else if (i === playlist.index + 1) {
       meta.textContent = "Up next";
     } else {

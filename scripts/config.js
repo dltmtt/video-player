@@ -21,12 +21,10 @@ export const preferences = {
   holdSpeed: 2,
   holdSpeedDelay: 300,
   timeSkip: 10,
-  volumeStep: 0.05,
   maxVolume: 3,
   volumeFeedbackDuration: 1000,
   progressSaveInterval: 5000,
   doubleTapDelay: 300,
-  actionFeedbackDuration: 500,
   hudFeedbackDuration: 1200,
   controlsHideDelay: 3000,
   // Seconds before the next video of a folder starts (0 to start it right away)

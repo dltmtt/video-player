@@ -2,7 +2,7 @@ import { video } from "./dom.js";
 import { forward, replay } from "./playback.js";
 import { playEpisode } from "./playlists.js";
 import { state } from "./state.js";
-import { clamp } from "./utils.js";
+import { captureVideoFrame, clamp } from "./utils.js";
 
 // OS NOW PLAYING (MEDIA SESSION)
 if ("mediaSession" in navigator) {
@@ -17,24 +17,10 @@ if ("mediaSession" in navigator) {
   let artworkUpdatedForSeek = false;
 
   function captureArtwork() {
-    if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) {
-      return null;
-    }
-    try {
-      const width = Math.min(video.videoWidth, MAX_ARTWORK_WIDTH);
-      const height = Math.round((width * video.videoHeight) / video.videoWidth);
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext("2d").drawImage(video, 0, 0, width, height);
-      return {
-        src: canvas.toDataURL("image/jpeg", 0.8),
-        sizes: `${width}x${height}`,
-        type: "image/jpeg",
-      };
-    } catch {
-      return null;
-    }
+    const frame = captureVideoFrame(video, MAX_ARTWORK_WIDTH, 0.8);
+    return frame
+      ? { src: frame.dataUrl, sizes: `${frame.width}x${frame.height}`, type: "image/jpeg" }
+      : null;
   }
 
   function updateMetadata(useFrame = false) {

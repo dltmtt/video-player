@@ -169,6 +169,7 @@ speedControls.onchange = () => {
 
 speedControls.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
+    if (e.isComposing || e.keyCode === 229) return;
     speedControls.dispatchEvent(new Event("change"));
     speedControls.blur();
     speedPopup.hidePopover?.();
