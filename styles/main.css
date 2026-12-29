@@ -1765,11 +1765,6 @@ video::cue {
       margin-inline-start: 0;
     }
 
-    &[data-expanded-pinned="true"] #expand-controls-btn {
-      color: var(--text1);
-      background-color: var(--surface3);
-    }
-
     #fullscreen-btn {
       order: 6;
     }
@@ -1912,11 +1907,6 @@ video::cue {
       justify-content: center;
       order: 5;
       margin-inline-start: 0;
-    }
-
-    #controls[data-expanded-pinned="true"] #expand-controls-btn {
-      color: var(--text1);
-      background-color: var(--surface3);
     }
 
     #fullscreen-btn {
