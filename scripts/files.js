@@ -156,7 +156,7 @@ export async function openVideo(fileHandle, playlist = null) {
   function showPlayer() {
     dragPanel.hidden = true;
     player.hidden = false;
-    message.textContent = "Drop a video";
+    message.textContent = "Drop a video, folder, or subtitles";
   }
 }
 
@@ -185,7 +185,7 @@ export async function closeVideo() {
   state.videoId = undefined;
   state.currentVideo = null;
   fileName.textContent = "";
-  message.textContent = "Drop a video";
+  message.textContent = "Drop a video, folder, or subtitles";
   document.title = "Tempo — Video Player";
   await refreshContinueWatching();
 

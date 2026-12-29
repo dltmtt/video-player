@@ -72,15 +72,23 @@
       </header>
       <div id="start-center">
         <div id="brand">
-          <img src="icons/icon.svg" alt="" width="32" height="32" />
-          <span>Tempo</span>
+          <img src="icons/icon.svg" alt="" width="40" height="40" />
+          <h1>Tempo</h1>
+          <p id="tagline">Fast, private player for lectures and videos</p>
         </div>
         <div id="dropzone">
-          <h1 id="message" aria-live="polite">Drop a video</h1>
+          <p id="message" aria-live="polite">Drop a video, folder, or subtitles</p>
           <div id="pickers">
-            <button type="button" id="file-picker">Choose file</button>
-            <button type="button" id="folder-picker" hidden>Choose folder</button>
+            <button type="button" id="file-picker">
+              <span class="material-symbols-rounded" aria-hidden="true">movie</span>
+              <span>Choose file</span>
+            </button>
+            <button type="button" id="folder-picker" hidden>
+              <span class="material-symbols-rounded" aria-hidden="true">folder_open</span>
+              <span>Choose folder</span>
+            </button>
           </div>
+          <p id="start-hints">Offline · Stays on your device · Press <kbd>?</kbd> for shortcuts</p>
         </div>
         <input type="file" id="video-picker" accept="video/*,.mkv,.srt,.vtt" multiple hidden />
         <section
@@ -94,7 +102,10 @@
       </div>
       <footer id="start-footer">
         <button type="button" id="whats-new-btn" class="mono">v2.0.0</button>
-        <button type="button" id="start-help-btn">Shortcuts (?)</button>
+        <button type="button" id="start-help-btn">
+          <span class="material-symbols-rounded" aria-hidden="true">keyboard</span>
+          <span>Shortcuts</span>
+        </button>
       </footer>
     </div>
     <div id="drop-overlay" hidden></div>
