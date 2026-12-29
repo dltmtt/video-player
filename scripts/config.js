@@ -10,7 +10,7 @@ export const RELEASE_NOTES = [
       "Unified top hover overlay bar with Back to start, title/playlist trigger, and shortcuts — keeping controls on a single row at narrow widths with an inline expand toggle.",
       "Added a playlist popover with thumbnails, progress bars, and episode metadata.",
       "Added a multi-track subtitle switcher and subtitle sync delay (G/H for ±0.25s).",
-      "Calmer center feedback icon, accumulating side skip ripples, and 0–9 jump-to-percent shortcuts.",
+      "Calmer center feedback icon, accumulating skip pill on the seek bar, side skip ripples, and 0–9 jump-to-percent shortcuts.",
       "Quieter speed button without persistent highlight at non-1× speeds, and a dim/blur in-player drop overlay.",
     ],
   },
