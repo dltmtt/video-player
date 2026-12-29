@@ -208,8 +208,10 @@ main,
     background-color: var(--surface2);
     transition-duration: var(--duration);
     transition-property: scale, border-radius, border;
-    /* Don't zoom the page on double tap */
+    /* Don't zoom the page on double tap or select/callout on press-and-hold */
     touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
 
   &[data-zoomed] #video {

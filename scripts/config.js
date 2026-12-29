@@ -1,5 +1,7 @@
 export const preferences = {
   speed: 1.8,
+  holdSpeed: 2,
+  holdSpeedDelay: 300,
   timeSkip: 10,
   volumeStep: 0.05,
   maxVolume: 3,

@@ -2,10 +2,13 @@ import { preferences } from "./config.js";
 import { help, helpCloseBtn, player, video } from "./dom.js";
 import {
   forward,
+  isHoldSpeedActive,
   replay,
   setPlaybackRate,
+  startHoldSpeed,
   stepFrame,
   stepPlaybackRate,
+  stopHoldSpeed,
   toggleFullScreen,
   togglePictureInPicture,
   togglePlay,
@@ -17,6 +20,24 @@ import { toggleTimeIndicator } from "./timeline.js";
 import { showVolumeFeedback, stepVolume, toggleMute } from "./volume.js";
 
 // KEYBOARD SHORTCUTS
+let spaceHoldTimer;
+let spaceHoldPending = false;
+
+window.addEventListener("blur", () => {
+  clearTimeout(spaceHoldTimer);
+  spaceHoldTimer = undefined;
+  spaceHoldPending = false;
+});
+
+document.addEventListener("keyup", (e) => {
+  if (e.key !== " " || !spaceHoldPending) return;
+  spaceHoldPending = false;
+  clearTimeout(spaceHoldTimer);
+  spaceHoldTimer = undefined;
+  // A quick tap toggles play/pause; releasing a hold restores speed instead
+  if (!stopHoldSpeed()) togglePlay();
+});
+
 document.addEventListener("keydown", (e) => {
   // Leave the browser's and the system's shortcuts alone
   if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -50,7 +71,16 @@ document.addEventListener("keydown", (e) => {
   }
 
   switch (key) {
-    case " ": // Toggle play
+    case " ": // Tap to toggle play, hold for temporary fast speed
+      if (document.activeElement.tagName === "BUTTON") break;
+      e.preventDefault();
+      if (e.repeat || spaceHoldPending || isHoldSpeedActive()) break;
+      spaceHoldPending = true;
+      spaceHoldTimer = setTimeout(() => {
+        spaceHoldTimer = undefined;
+        startHoldSpeed();
+      }, preferences.holdSpeedDelay);
+      break;
     case "k":
       if (document.activeElement.tagName === "BUTTON") break;
       togglePlay();

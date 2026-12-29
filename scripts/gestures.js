@@ -2,23 +2,97 @@ import { preferences } from "./config.js";
 import { video } from "./dom.js";
 import {
   forward,
+  isHoldSpeedActive,
   replay,
   showPlaybackFeedback,
+  startHoldSpeed,
+  stopHoldSpeed,
   toggleFullScreen,
   togglePlay,
   togglePlayback,
 } from "./playback.js";
 
-// CLICKS AND TAPS ON THE VIDEO
+// CLICKS, TAPS, AND HOLD-TO-SPEED-UP ON THE VIDEO
+const HOLD_MOVE_THRESHOLD = 12;
+
 let lastPointerType;
 let lastTap = { zone: null, time: 0 };
 let singleTapTimeout;
 let clickFeedbackTimeout;
 
+let pointerHoldTimer;
+let holdPointerId = null;
+let holdStartX = 0;
+let holdStartY = 0;
+let holdTriggered = false;
+let suppressClick = false;
+let suppressClickTimeout;
+
+function markSuppressClick() {
+  suppressClick = true;
+  clearTimeout(suppressClickTimeout);
+  suppressClickTimeout = setTimeout(() => {
+    suppressClick = false;
+  }, 150);
+}
+
+function clearPointerHold() {
+  clearTimeout(pointerHoldTimer);
+  pointerHoldTimer = undefined;
+  holdPointerId = null;
+}
+
 video.addEventListener("pointerdown", (e) => {
   lastPointerType = e.pointerType;
+  if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+
+  clearPointerHold();
+  holdPointerId = e.pointerId;
+  holdStartX = e.clientX;
+  holdStartY = e.clientY;
+  holdTriggered = false;
+
+  pointerHoldTimer = setTimeout(() => {
+    pointerHoldTimer = undefined;
+    holdTriggered = true;
+    clearTimeout(singleTapTimeout);
+    clearTimeout(clickFeedbackTimeout);
+    startHoldSpeed();
+  }, preferences.holdSpeedDelay);
 });
+
+video.addEventListener("pointermove", (e) => {
+  if (e.pointerId !== holdPointerId || !pointerHoldTimer) return;
+  if (Math.hypot(e.clientX - holdStartX, e.clientY - holdStartY) > HOLD_MOVE_THRESHOLD) {
+    clearPointerHold();
+  }
+});
+
+function handlePointerEnd(e) {
+  if (e.pointerId !== holdPointerId) return;
+  clearPointerHold();
+  if (holdTriggered) {
+    holdTriggered = false;
+    stopHoldSpeed();
+    markSuppressClick();
+  }
+}
+
+video.addEventListener("pointerup", handlePointerEnd);
+video.addEventListener("pointercancel", handlePointerEnd);
+
+video.addEventListener("contextmenu", (e) => {
+  if (lastPointerType === "touch" || isHoldSpeedActive()) {
+    e.preventDefault();
+  }
+});
+
 video.onclick = (e) => {
+  if (suppressClick) {
+    suppressClick = false;
+    clearTimeout(suppressClickTimeout);
+    return;
+  }
   if (lastPointerType === "touch") {
     handleTap(e);
   } else {

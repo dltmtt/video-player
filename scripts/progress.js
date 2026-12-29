@@ -1,5 +1,6 @@
 import { preferences } from "./config.js";
 import { timeIndicatorToggle, video } from "./dom.js";
+import { getBasePlaybackRate } from "./playback.js";
 import { state } from "./state.js";
 import { getVideo, updateVideo } from "./storage.js";
 import { updateTimeline } from "./timeline.js";
@@ -62,7 +63,7 @@ export function saveProgress() {
     folder: state.currentVideo.playlist?.folder,
     time: video.currentTime,
     duration: video.duration,
-    playbackRate: video.playbackRate,
+    playbackRate: getBasePlaybackRate(),
     timeIndicator: timeIndicatorToggle.dataset.state,
     // Only shown in the list, which needs a handle to reopen the video
     thumbnail: state.currentVideo.handle ? captureThumbnail() : undefined,

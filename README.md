@@ -16,6 +16,7 @@ This video player is a PWA that allows you to watch local videos in your browser
 - Keeps the screen awake while playing
 - Controls and pointer hide automatically in fullscreen; pin the controls to keep them on screen
 - Click the video to play/pause and double-click it for fullscreen (on touch screens, tap or double-tap its center)
+- Hold <kbd>Space</kbd> or press and hold the video for temporary 2× speed
 - Double-tap the left or right side of the video to skip 10 seconds on touch screens
 - Simplified controls on phones
 - Works offline
@@ -47,6 +48,7 @@ The following keyboard shortcuts are supported:
 |                          Key                           | Action                |
 | :----------------------------------------------------: | --------------------- |
 |            <kbd>Space</kbd><br><kbd>K</kbd>            | Toggle play/pause     |
+|                 Hold <kbd>Space</kbd>                  | Temporary 2× speed    |
 |                      <kbd>S</kbd>                      | Slow down by 0.1x     |
 |                      <kbd>D</kbd>                      | Speed up by 0.1x      |
 |           <kbd>Z</kbd><br><kbd>&larr;</kbd>            | Rewind 10 seconds     |

@@ -15,7 +15,7 @@ import {
   video,
   zoomBtn,
 } from "./dom.js";
-import { showFeedback, showHud } from "./feedback.js";
+import { hideHud, showFeedback, showHud } from "./feedback.js";
 import { updateTimeIndicator } from "./timeline.js";
 import { clamp, formatSpeed } from "./utils.js";
 
@@ -178,6 +178,55 @@ speedDecreaseBtn.onclick = () => stepPlaybackRate(-1);
 speedIncreaseBtn.onclick = () => stepPlaybackRate(1);
 
 updateSpeedControls();
+
+// Hold-to-speed-up
+let holdSpeedState = null;
+
+export function isHoldSpeedActive() {
+  return holdSpeedState !== null;
+}
+
+export function getBasePlaybackRate() {
+  return holdSpeedState ? holdSpeedState.previousRate : video.playbackRate;
+}
+
+export function startHoldSpeed() {
+  if (holdSpeedState || !video.src || video.ended) return;
+
+  const previousRate = video.playbackRate;
+  const wasPaused = video.paused;
+  const targetRate =
+    previousRate < preferences.holdSpeed
+      ? preferences.holdSpeed
+      : clamp(0.1, Number((previousRate * 2).toFixed(2)), 16);
+
+  holdSpeedState = { previousRate, wasPaused };
+  video.playbackRate = targetRate;
+  if (wasPaused) {
+    video.play().catch(() => {});
+  }
+  showHud(formatSpeed(targetRate), { icon: "fast_forward", persistent: true });
+}
+
+export function stopHoldSpeed() {
+  if (!holdSpeedState) return false;
+
+  const { previousRate, wasPaused } = holdSpeedState;
+  holdSpeedState = null;
+  video.playbackRate = previousRate;
+  if (wasPaused) {
+    video.pause();
+  }
+  hideHud();
+  return true;
+}
+
+window.addEventListener("blur", stopHoldSpeed);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") stopHoldSpeed();
+});
+video.addEventListener("loadstart", stopHoldSpeed);
+video.addEventListener("ended", stopHoldSpeed);
 
 // Fullscreen
 
