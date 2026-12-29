@@ -27,16 +27,12 @@ input {
     color: inherit;
     font-size: inherit;
     cursor: text;
-
-    &::-webkit-inner-spin-button {
-      cursor: pointer;
-    }
   }
 
   &[type="range"] {
     font-size: inherit;
 
-    &::-webkit-slider-thumb-runnable-track {
+    &::-webkit-slider-runnable-track {
       cursor: pointer;
     }
 
