@@ -677,7 +677,7 @@ dialog {
     object-fit: cover;
   }
 
-  &[data-file-hover] #video {
+  &[data-file-hover] :is(#video, #pip-overlay) {
     filter: brightness(0.8) blur(3px);
   }
 
@@ -721,6 +721,209 @@ dialog {
     &:not([data-pinned], [data-idle]) #up-next {
       translate: 0 calc(-1 * var(--controls-height));
     }
+  }
+}
+
+#pip-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding-block: max(3.5rem, env(safe-area-inset-top))
+    max(1.5rem, env(safe-area-inset-bottom));
+  padding-inline: max(1.25rem, env(safe-area-inset-left))
+    max(1.25rem, env(safe-area-inset-right));
+  color: var(--overlay-text);
+  background-color: #0e0f12;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgb(10 102 194 / 24%), transparent 62%),
+    radial-gradient(circle at 80% 15%, rgb(255 255 255 / 5%), transparent 45%);
+  opacity: 1;
+  transition:
+    opacity var(--duration) ease-out,
+    filter var(--duration) ease-out,
+    display var(--duration) ease-out;
+  transition-behavior: allow-discrete;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  &[hidden] {
+    display: none;
+    opacity: 0;
+  }
+
+  &[data-paused] {
+    .pip-glyph-play {
+      opacity: 0;
+    }
+
+    .pip-glyph-pause {
+      opacity: 1;
+    }
+
+    .pip-glow {
+      opacity: 0.45;
+    }
+
+    .pip-window {
+      filter: saturate(0.75) brightness(0.92);
+    }
+  }
+}
+
+#pip-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 50% 45%,
+      rgb(14 15 18 / 48%),
+      rgb(14 15 18 / 84%) 78%
+    );
+  }
+}
+
+#pip-backdrop-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: blur(36px) saturate(1.25) brightness(0.7);
+  transform: scale(1.18);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+#pip-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-inline-size: min(26rem, 100%);
+  text-align: center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration) ease-out;
+    transform: scale(1);
+
+    @starting-style {
+      transform: scale(0.97);
+    }
+  }
+}
+
+#pip-overlay[hidden] #pip-content {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(0.97);
+  }
+}
+
+#pip-artwork {
+  display: block;
+  inline-size: clamp(9.5rem, 34vmin, 15rem);
+  block-size: auto;
+  flex-shrink: 0;
+
+  .pip-glyph-play,
+  .pip-glyph-pause,
+  .pip-glow,
+  .pip-window {
+    transition:
+      opacity var(--duration) ease-out,
+      filter var(--duration) ease-out;
+  }
+
+  .pip-glyph-pause {
+    opacity: 0;
+  }
+}
+
+#pip-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+}
+
+#pip-status {
+  font-size: clamp(0.9375rem, 2.2vmin, 1.0625rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--overlay-text);
+}
+
+#pip-title {
+  max-inline-size: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8375rem;
+  color: rgb(243 245 248 / 72%);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+#pip-return-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--overlay-text);
+  background-color: rgb(255 255 255 / 10%);
+  backdrop-filter: blur(8px);
+  transition: var(--duration);
+  transition-property: color, background-color, border-color;
+
+  .material-symbols-rounded {
+    font-size: 1.1875rem;
+    font-variation-settings: "FILL" 0, "wght" 400;
+  }
+
+  &:is(:hover, :focus-visible) {
+    color: white;
+    background-color: rgb(255 255 255 / 20%);
+    border-color: rgb(255 255 255 / 32%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--overlay-text);
+    outline-offset: 2px;
+  }
+}
+
+@media (height < 24rem) {
+  #pip-overlay {
+    padding-block: max(3rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  #pip-content {
+    gap: 0.625rem;
+  }
+
+  #pip-artwork {
+    inline-size: clamp(6.5rem, 28vh, 9.5rem);
   }
 }
 
@@ -1174,6 +1377,10 @@ dialog {
   :is(button, input):focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+
+  #pip-return-btn {
+    border: 1px solid ButtonText;
   }
 }
 

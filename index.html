@@ -113,6 +113,179 @@
     <div class="droppable" id="player" hidden>
     <div id="screen">
       <video id="video" playsinline></video>
+      <div id="pip-overlay" hidden>
+        <div id="pip-backdrop" aria-hidden="true">
+          <img id="pip-backdrop-img" alt="" hidden />
+        </div>
+        <div id="pip-content">
+          <svg
+            id="pip-artwork"
+            viewBox="0 0 240 156"
+            width="240"
+            height="156"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="pip-stage-bg"
+                x1="12"
+                y1="14"
+                x2="204"
+                y2="128"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03" />
+              </linearGradient>
+              <linearGradient
+                id="pip-window-bg"
+                x1="173"
+                y1="64"
+                x2="173"
+                y2="138"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stop-color="#1374d6" />
+                <stop offset="100%" stop-color="#084d91" />
+              </linearGradient>
+              <linearGradient
+                id="pip-window-sheen"
+                x1="118"
+                y1="64"
+                x2="228"
+                y2="138"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+                <stop offset="55%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+              <radialGradient id="pip-window-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#0a66c2" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#0a66c2" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <ellipse
+              class="pip-glow"
+              cx="173"
+              cy="108"
+              rx="64"
+              ry="40"
+              fill="url(#pip-window-glow)"
+            />
+            <rect
+              x="12"
+              y="14"
+              width="192"
+              height="114"
+              rx="14"
+              fill="url(#pip-stage-bg)"
+              stroke="#ffffff"
+              stroke-opacity="0.16"
+              stroke-width="1.25"
+            />
+            <rect
+              x="26"
+              y="28"
+              width="164"
+              height="72"
+              rx="8"
+              stroke="#ffffff"
+              stroke-opacity="0.16"
+              stroke-width="1.25"
+              stroke-dasharray="4 4"
+            />
+            <rect
+              x="26"
+              y="112"
+              width="164"
+              height="4"
+              rx="2"
+              fill="#ffffff"
+              fill-opacity="0.14"
+            />
+            <rect
+              x="26"
+              y="112"
+              width="66"
+              height="4"
+              rx="2"
+              fill="#ffffff"
+              fill-opacity="0.38"
+            />
+            <path
+              d="M88 56 C108 56 122 64 132 76"
+              stroke="#ffffff"
+              stroke-opacity="0.32"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-dasharray="3 4"
+            />
+            <path
+              d="M126 77 L133 77.5 L132.5 70.5"
+              stroke="#ffffff"
+              stroke-opacity="0.36"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <g class="pip-window">
+              <rect
+                x="118"
+                y="68"
+                width="110"
+                height="74"
+                rx="12"
+                fill="#000000"
+                fill-opacity="0.42"
+              />
+              <rect
+                x="118"
+                y="64"
+                width="110"
+                height="74"
+                rx="12"
+                fill="url(#pip-window-bg)"
+              />
+              <rect
+                x="118"
+                y="64"
+                width="110"
+                height="74"
+                rx="12"
+                fill="url(#pip-window-sheen)"
+              />
+              <rect
+                x="118.625"
+                y="64.625"
+                width="108.75"
+                height="72.75"
+                rx="11.375"
+                stroke="#ffffff"
+                stroke-opacity="0.32"
+                stroke-width="1.25"
+              />
+              <path
+                class="pip-glyph-play"
+                d="M185.2 98.2C187.4 99.5 187.4 102.5 185.2 103.8L168.4 113.5C166.2 114.8 163.5 113.2 163.5 110.7V91.3C163.5 88.8 166.2 87.2 168.4 88.5L185.2 98.2Z"
+                fill="#f5f5f5"
+              />
+              <g class="pip-glyph-pause" fill="#f5f5f5">
+                <rect x="164" y="89" width="6.5" height="24" rx="2.5" />
+                <rect x="175.5" y="89" width="6.5" height="24" rx="2.5" />
+              </g>
+            </g>
+          </svg>
+          <div id="pip-meta">
+            <p id="pip-status" role="status">Playing in Picture-in-Picture</p>
+            <p id="pip-title"></p>
+          </div>
+          <button type="button" id="pip-return-btn">
+            <span class="material-symbols-rounded" aria-hidden="true">pip_exit</span>
+            <span>Return to tab</span>
+          </button>
+        </div>
+      </div>
       <div id="player-drop-hint" aria-hidden="true">
         <div class="drop-frame">
           <div class="drop-label">

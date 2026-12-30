@@ -2,7 +2,12 @@ import { preferences } from "./config.js";
 import {
   forwardBtn,
   fullscreenBtn,
+  pipBackdropImg,
   pipBtn,
+  pipOverlay,
+  pipReturnBtn,
+  pipStatus,
+  pipTitle,
   playBtn,
   player,
   replayBtn,
@@ -16,8 +21,9 @@ import {
   zoomBtn,
 } from "./dom.js";
 import { hideHud, showFeedback, showHud, showSkipFeedback } from "./feedback.js";
+import { state } from "./state.js";
 import { updateTimeIndicator, updateTimeline } from "./timeline.js";
-import { clamp, formatSpeed } from "./utils.js";
+import { captureVideoFrame, clamp, formatSpeed } from "./utils.js";
 
 // PLAYBACK
 
@@ -264,16 +270,91 @@ export function toggleZoom() {
 
 // Picture-in-Picture
 // Not available in every browser, like Firefox
+const PIP_BACKDROP_WIDTH = 480;
+
 pipBtn.hidden = !document.pictureInPictureEnabled;
 pipBtn.onclick = togglePictureInPicture;
-video.addEventListener("enterpictureinpicture", () => pipBtn.setAttribute("aria-pressed", true));
-video.addEventListener("leavepictureinpicture", () => pipBtn.setAttribute("aria-pressed", false));
+pipReturnBtn.onclick = togglePictureInPicture;
+
+function isInPictureInPicture() {
+  return document.pictureInPictureElement === video;
+}
+
+function updatePipPlaybackState() {
+  const paused = video.paused || video.ended;
+  pipOverlay.toggleAttribute("data-paused", paused);
+  pipStatus.textContent = paused
+    ? "Paused in Picture-in-Picture"
+    : "Playing in Picture-in-Picture";
+}
+
+function updatePipTitle() {
+  const name = state.currentVideo?.name ?? "";
+  pipTitle.textContent = name;
+  pipTitle.hidden = !name;
+}
+
+function clearPipBackdrop() {
+  pipBackdropImg.removeAttribute("src");
+  pipBackdropImg.hidden = true;
+}
+
+function updatePipBackdrop({ clearOnFailure = false } = {}) {
+  const frame = captureVideoFrame(video, PIP_BACKDROP_WIDTH, 0.75);
+  if (frame) {
+    pipBackdropImg.src = frame.dataUrl;
+    pipBackdropImg.hidden = false;
+  } else if (clearOnFailure) {
+    clearPipBackdrop();
+  }
+}
+
+function showPipOverlay() {
+  pipBtn.setAttribute("aria-pressed", "true");
+  updatePipTitle();
+  updatePipPlaybackState();
+  updatePipBackdrop({ clearOnFailure: true });
+  pipOverlay.hidden = false;
+}
+
+function hidePipOverlay() {
+  pipBtn.setAttribute("aria-pressed", "false");
+  pipOverlay.hidden = true;
+  delete pipOverlay.dataset.paused;
+  clearPipBackdrop();
+}
+
+video.addEventListener("enterpictureinpicture", showPipOverlay);
+video.addEventListener("leavepictureinpicture", hidePipOverlay);
+
+for (const event of ["play", "pause", "ended"]) {
+  video.addEventListener(event, () => {
+    if (isInPictureInPicture()) updatePipPlaybackState();
+  });
+}
+
+video.addEventListener("loadstart", () => {
+  if (!isInPictureInPicture()) return;
+  updatePipTitle();
+  clearPipBackdrop();
+});
+
+for (const event of ["loadeddata", "seeked"]) {
+  video.addEventListener(event, () => {
+    if (isInPictureInPicture()) updatePipBackdrop();
+  });
+}
+
+video.addEventListener("emptied", () => {
+  if (!isInPictureInPicture() && !pipOverlay.hidden) hidePipOverlay();
+});
 
 export function togglePictureInPicture() {
+  if (!document.pictureInPictureEnabled) return;
   if (document.pictureInPictureElement) {
-    document.exitPictureInPicture();
+    document.exitPictureInPicture().catch(() => {});
   } else {
-    video.requestPictureInPicture();
+    video.requestPictureInPicture().catch(() => {});
   }
 }
 
