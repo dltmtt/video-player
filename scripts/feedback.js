@@ -17,6 +17,7 @@ let skipAnimation;
 let skipBadgeAnimation;
 let skipDirection = 0;
 let skipAccumulated = 0;
+let seekBadgeMode = null;
 let hudTimeout;
 let hudAnimation;
 let hudPersistent = false;
@@ -58,6 +59,55 @@ export function hideSkipFeedback() {
   delete progressBar.dataset.skipping;
   skipDirection = 0;
   skipAccumulated = 0;
+  seekBadgeMode = null;
+}
+
+function positionSeekBadge() {
+  const rect = progressBar.getBoundingClientRect();
+  if (rect.width <= 0) return;
+  const thumbSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const ratio =
+    Number.isFinite(video.duration) && video.duration > 0
+      ? clamp(0, video.currentTime / video.duration, 1)
+      : 0;
+  const thumbX = thumbSize / 2 + ratio * Math.max(0, rect.width - thumbSize);
+  const half = seekSkipBadge.offsetWidth / 2;
+  seekSkipBadge.style.left = `${clamp(half + 2, thumbX, Math.max(half + 2, rect.width - half - 2))}px`;
+}
+
+function dismissSeekBadge() {
+  clearTimeout(skipTimeout);
+  skipTimeout = undefined;
+  skipAnimation?.cancel();
+  skipBadgeAnimation?.cancel();
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Reveal the native circular thumb underneath BEFORE shrinking the pill away
+  delete progressBar.dataset.skipping;
+  if (!skipFeedback.hidden) {
+    skipAnimation = skipFeedback.animate(
+      [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 180, easing: "ease-out" },
+    );
+  }
+  skipBadgeAnimation = seekSkipBadge.animate(
+    reduceMotion
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [
+          { opacity: 1, scale: "1 1", offset: 0 },
+          { opacity: 1, scale: "0.38 0.73", offset: 0.7 },
+          { opacity: 0, scale: "0.35 0.73", offset: 1 },
+        ],
+    { duration: 180, easing: "ease-in-out" },
+  );
+  skipBadgeAnimation.onfinish = hideSkipFeedback;
+}
+
+for (const event of ["timeupdate", "seeked"]) {
+  video.addEventListener(event, () => {
+    if (seekBadgeMode === "speed" && !seekSkipBadge.hidden) {
+      positionSeekBadge();
+    }
+  });
 }
 
 // Morph the seek bar thumb into an accumulating skip-seconds pill + subtle side chevrons
@@ -66,12 +116,13 @@ export function showSkipFeedback(deltaSeconds) {
   const wasHidden = seekSkipBadge.hidden;
   const nowVisible = !wasHidden || !skipFeedback.hidden;
 
-  if (nowVisible && skipDirection === direction) {
+  if (seekBadgeMode === "skip" && nowVisible && skipDirection === direction) {
     skipAccumulated += deltaSeconds;
   } else {
     skipDirection = direction;
     skipAccumulated = deltaSeconds;
   }
+  seekBadgeMode = "skip";
 
   skipFeedback.dataset.side = direction < 0 ? "left" : "right";
   const chevron = direction < 0 ? "chevron_left" : "chevron_right";
@@ -91,15 +142,7 @@ export function showSkipFeedback(deltaSeconds) {
     direction < 0 ? `−${Math.abs(skipAccumulated)}s` : `+${Math.abs(skipAccumulated)}s`;
   seekSkipBadge.hidden = false;
 
-  const rect = progressBar.getBoundingClientRect();
-  const thumbSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-  const ratio =
-    Number.isFinite(video.duration) && video.duration > 0
-      ? clamp(0, video.currentTime / video.duration, 1)
-      : 0;
-  const thumbX = thumbSize / 2 + ratio * Math.max(0, rect.width - thumbSize);
-  const half = seekSkipBadge.offsetWidth / 2;
-  seekSkipBadge.style.left = `${clamp(half + 2, thumbX, Math.max(half + 2, rect.width - half - 2))}px`;
+  positionSeekBadge();
 
   clearTimeout(skipTimeout);
   skipAnimation?.cancel();
@@ -118,26 +161,49 @@ export function showSkipFeedback(deltaSeconds) {
     );
   }
 
-  skipTimeout = setTimeout(() => {
-    skipTimeout = undefined;
-    // Reveal the native circular thumb underneath BEFORE shrinking the pill away
-    delete progressBar.dataset.skipping;
-    skipAnimation = skipFeedback.animate(
-      [{ opacity: 1 }, { opacity: 0 }],
-      { duration: 180, easing: "ease-out" },
-    );
+  skipTimeout = setTimeout(dismissSeekBadge, 900);
+}
+
+// Briefly morph the seek bar thumb into a speed pill (e.g. "2×") on hold-to-speed-up
+export function showHoldSpeedFeedback(label) {
+  const wasHidden = seekSkipBadge.hidden;
+
+  clearTimeout(skipTimeout);
+  skipTimeout = undefined;
+  skipAnimation?.cancel();
+  skipBadgeAnimation?.cancel();
+  skipAnimation = undefined;
+  skipBadgeAnimation = undefined;
+  skipFeedback.hidden = true;
+  skipFeedback.style.opacity = "";
+  skipDirection = 0;
+  skipAccumulated = 0;
+
+  seekBadgeMode = "speed";
+  progressBar.dataset.skipping = "true";
+  seekSkipBadge.textContent = label;
+  seekSkipBadge.style.opacity = "1";
+  seekSkipBadge.hidden = false;
+
+  positionSeekBadge();
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (wasHidden && !reduceMotion) {
     skipBadgeAnimation = seekSkipBadge.animate(
-      reduceMotion
-        ? [{ opacity: 1 }, { opacity: 0 }]
-        : [
-            { opacity: 1, scale: "1 1", offset: 0 },
-            { opacity: 1, scale: "0.38 0.73", offset: 0.7 },
-            { opacity: 0, scale: "0.35 0.73", offset: 1 },
-          ],
-      { duration: 180, easing: "ease-in-out" },
+      [
+        { opacity: 1, scale: "0.45 0.73" },
+        { opacity: 1, scale: "1 1" },
+      ],
+      { duration: 130, easing: "ease-out" },
     );
-    skipBadgeAnimation.onfinish = hideSkipFeedback;
-  }, 900);
+  }
+
+  skipTimeout = setTimeout(dismissSeekBadge, preferences.holdSpeedFeedbackDuration);
+}
+
+export function hideHoldSpeedFeedback() {
+  if (seekBadgeMode !== "speed" || seekSkipBadge.hidden) return;
+  dismissSeekBadge();
 }
 
 // Show a compact top-center status pill (transient or persistent)

@@ -5,6 +5,19 @@ All notable changes to Tempo are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Starting with version **2.0.0**, this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Picture-in-Picture overlay artwork with an ambient blurred video-frame backdrop, live play/pause illustration, video title, and a **Return to tab** button.
+- `2.5×` speed preset in the playback speed popover, placing `1×` in a symmetric 2×4 grid.
+
+### Changed
+- Replaced the persistent top HUD pill during hold-`Space` `2×` speed with a brief pill on the seek bar thumb that follows playback and dismisses automatically or on early release.
+
+### Fixed
+- Prevented the keyboard shortcuts dialog (`?`) and What’s New dialog from collapsing into a single column or losing spacing during their close transition.
+- Aligned the seek bar’s filled track with the center of the circular thumb (and hid it at `0%`) so the rectangular track end no longer peeks past or detaches from the dot.
+
 ## [2.0.0] — 2026-12-29
 
 ### Added
@@ -69,3 +82,6 @@ Starting with version **2.0.0**, this project adheres to [Semantic Versioning](h
 - **2024-11 to 2024-12:** Added Chrome extension manifest and support; namespaced storage keys.
 - **2024-10:** Added estimated finish time indicator, keyboard accessibility improvements, offline caching fixes, and Biome formatting.
 - **2024-08-23:** Initial commit.
+
+[Unreleased]: https://github.com/dltmtt/tempo-video-player/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/dltmtt/tempo-video-player/releases/tag/v2.0.0

@@ -461,8 +461,11 @@ dialog {
     transition-duration: 0.1s;
   }
 
-  &[open]:where(:not([data-closing])) {
+  &[open] {
     display: grid;
+  }
+
+  &[open]:where(:not([data-closing])) {
     opacity: 1;
 
     @starting-style {
@@ -614,10 +617,7 @@ dialog {
 
 #whats-new {
   inline-size: min(32rem, calc(100% - 2rem));
-
-  &[open]:where(:not([data-closing])) {
-    gap: 1rem;
-  }
+  gap: 1rem;
 
   h2 {
     font-size: 1.0625rem;
@@ -1283,11 +1283,8 @@ dialog {
 /* The list of keyboard shortcuts (?) */
 #help {
   max-inline-size: min(44rem, calc(100% - 2rem));
-
-  &[open]:where(:not([data-closing])) {
-    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
-    gap: 1.25rem 2rem;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 1.25rem 2rem;
 
   h2 {
     grid-column: 1 / -1;
@@ -1386,6 +1383,8 @@ dialog {
 
 #video-bar {
   --track-height: 0.375rem;
+  --thumb-size: 1rem;
+  --progress: 0;
 
   position: absolute;
   inset: 0;
@@ -1394,9 +1393,14 @@ dialog {
   block-size: var(--track-height);
   color: var(--text2);
   background:
-    no-repeat left / var(--progress, 0%)
+    no-repeat left /
+    calc(var(--thumb-size) / 2 + var(--progress) * (100% - var(--thumb-size))) 100%
     linear-gradient(currentcolor, currentcolor) var(--surface3);
   transition: block-size var(--duration);
+
+  &[data-empty] {
+    background-size: 0 100%;
+  }
 
   &:where(:hover, :focus-visible) {
     --track-height: 0.5rem;
@@ -1404,8 +1408,6 @@ dialog {
 
   &::-webkit-slider-thumb {
     appearance: none;
-
-    --thumb-size: 1rem;
 
     block-size: var(--thumb-size);
     inline-size: var(--thumb-size);
@@ -1652,10 +1654,6 @@ dialog {
   button {
     padding: 0.375rem 0.625rem;
     text-align: center;
-
-    &[data-speed="1"] {
-      grid-column: 1 / -1;
-    }
 
     &[aria-pressed="true"] {
       color: var(--text1);

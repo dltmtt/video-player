@@ -5,7 +5,7 @@ import {
   timeIndicatorToggle,
   video,
 } from "./dom.js";
-import { millisecondsToTimeOfDay, secondsToTime } from "./utils.js";
+import { clamp, millisecondsToTimeOfDay, secondsToTime } from "./utils.js";
 
 // PROGRESS BAR AND TIME
 
@@ -59,7 +59,11 @@ function updateProgressBarValue() {
 }
 
 function updateProgressBarVisually() {
-  progressBar.style.setProperty("--progress", `${progressBar.valueAsNumber}%`);
+  const ratio = Number.isFinite(progressBar.valueAsNumber)
+    ? clamp(0, progressBar.valueAsNumber / 100, 1)
+    : 0;
+  progressBar.style.setProperty("--progress", String(ratio));
+  progressBar.toggleAttribute("data-empty", ratio === 0);
 }
 
 export function updateTimeIndicator() {

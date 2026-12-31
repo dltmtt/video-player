@@ -20,7 +20,13 @@ import {
   video,
   zoomBtn,
 } from "./dom.js";
-import { hideHud, showFeedback, showHud, showSkipFeedback } from "./feedback.js";
+import {
+  hideHoldSpeedFeedback,
+  showFeedback,
+  showHoldSpeedFeedback,
+  showHud,
+  showSkipFeedback,
+} from "./feedback.js";
 import { state } from "./state.js";
 import { updateTimeIndicator, updateTimeline } from "./timeline.js";
 import { captureVideoFrame, clamp, formatSpeed } from "./utils.js";
@@ -138,6 +144,8 @@ function updateSpeedControls() {
     delete speedBtn.dataset.active;
   }
   speedControls.value = rate.toFixed(2);
+  speedDecreaseBtn.disabled = rate <= 0.101;
+  speedIncreaseBtn.disabled = rate >= 15.999;
   for (const btn of speedPresets.querySelectorAll("button[data-speed]")) {
     const active = Math.abs(Number(btn.dataset.speed) - rate) < 0.005;
     btn.setAttribute("aria-pressed", String(active));
@@ -214,7 +222,7 @@ export function startHoldSpeed() {
   if (wasPaused) {
     video.play().catch(() => {});
   }
-  showHud(formatSpeed(targetRate), { icon: "fast_forward", persistent: true });
+  showHoldSpeedFeedback(formatSpeed(targetRate));
 }
 
 export function stopHoldSpeed() {
@@ -226,7 +234,7 @@ export function stopHoldSpeed() {
   if (wasPaused) {
     video.pause();
   }
-  hideHud();
+  hideHoldSpeedFeedback();
   return true;
 }
 
