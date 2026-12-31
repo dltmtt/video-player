@@ -11,10 +11,12 @@ Starting with version **2.0.0**, this project adheres to [Semantic Versioning](h
 - Picture-in-Picture overlay artwork with an ambient blurred video-frame backdrop, live play/pause illustration, video title, and a **Return to tab** button.
 - Up/down stepper arrows beside the playback speed indicator for `±0.1×` adjustments.
 - `2.5×` speed preset in the playback speed popover, placing `1×` in a symmetric 2×4 grid.
+- Chrome Web Store and Microsoft Edge Add-ons marketing kit (`images/store/`), including screenshots, promotional tiles, store icons, and a demo video.
 
 ### Changed
 - Simplified the playback speed popover to presets only (removing the redundant `−`/`+` custom input row now handled by the inline speed arrows).
 - Replaced the persistent top HUD pill during hold-`Space` `2×` speed with a brief pill on the seek bar thumb that follows playback and dismisses automatically or on early release.
+- Updated `README.md`, PWA manifest screenshots (`app.webmanifest`), narrow mobile screenshots, and the Open Graph preview image (`images/og-image.png`) to use the new marketing visuals instead of the blue test frames.
 
 ### Fixed
 - Prevented the keyboard shortcuts dialog (`?`) and What’s New dialog from collapsing into a single column or losing spacing during their close transition.

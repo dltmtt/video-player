@@ -35,30 +35,37 @@
   "screenshots": [
     {
       "form_factor": "wide",
-      "label": "Selection screen (light)",
-      "sizes": "2560x1600",
-      "src": "images/screenshots/selection_screen_light.png",
+      "label": "Watch local videos, distraction-free",
+      "sizes": "1280x800",
+      "src": "images/store/screenshot-1-player.png",
       "type": "image/png"
     },
     {
       "form_factor": "wide",
-      "label": "Selection screen (dark)",
-      "sizes": "2560x1600",
-      "src": "images/screenshots/selection_screen_dark.png",
+      "label": "Speed presets and 300% audio boost",
+      "sizes": "1280x800",
+      "src": "images/store/screenshot-2-speed-audio.png",
       "type": "image/png"
     },
     {
       "form_factor": "wide",
-      "label": "Video screen (light)",
-      "sizes": "2560x1600",
-      "src": "images/screenshots/video_screen_light.png",
+      "label": "Folders as playlists and smart subtitles",
+      "sizes": "1280x800",
+      "src": "images/store/screenshot-3-playlists-subtitles.png",
       "type": "image/png"
     },
     {
       "form_factor": "wide",
-      "label": "Video screen (dark)",
-      "sizes": "2560x1600",
-      "src": "images/screenshots/video_screen_dark.png",
+      "label": "Picture-in-Picture and keyboard shortcuts",
+      "sizes": "1280x800",
+      "src": "images/store/screenshot-4-pip-shortcuts.png",
+      "type": "image/png"
+    },
+    {
+      "form_factor": "wide",
+      "label": "Auto, Light & Dark themes and Continue Watching",
+      "sizes": "1280x800",
+      "src": "images/store/screenshot-5-start-themes.png",
       "type": "image/png"
     },
     {

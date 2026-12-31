@@ -22,10 +22,11 @@ Tempo is a fast, private PWA and browser extension for watching lectures, course
 
 ## Screenshots
 
-![Selection screen (light)](/images/screenshots/selection_screen_light.png)
-![Selection screen (dark)](/images/screenshots/selection_screen_dark.png)
-![Video screen (light)](/images/screenshots/video_screen_light.png)
-![Video screen (dark)](/images/screenshots/video_screen_dark.png)
+![Tempo — Distraction-free video player](/images/store/screenshot-1-player.png)
+![Tempo — Speed presets and 300% audio boost](/images/store/screenshot-2-speed-audio.png)
+![Tempo — Folders as playlists and smart subtitles](/images/store/screenshot-3-playlists-subtitles.png)
+![Tempo — Picture-in-Picture and keyboard shortcuts](/images/store/screenshot-4-pip-shortcuts.png)
+![Tempo — Auto, Light & Dark themes and Continue Watching](/images/store/screenshot-5-start-themes.png)
 
 ## Versioning & Changelog
 
