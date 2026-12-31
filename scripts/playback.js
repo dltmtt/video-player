@@ -12,11 +12,10 @@ import {
   player,
   replayBtn,
   speedBtn,
-  speedControls,
-  speedDecreaseBtn,
-  speedIncreaseBtn,
   speedPopup,
   speedPresets,
+  speedStepDownBtn,
+  speedStepUpBtn,
   video,
   zoomBtn,
 } from "./dom.js";
@@ -143,9 +142,8 @@ function updateSpeedControls() {
   } else {
     delete speedBtn.dataset.active;
   }
-  speedControls.value = rate.toFixed(2);
-  speedDecreaseBtn.disabled = rate <= 0.101;
-  speedIncreaseBtn.disabled = rate >= 15.999;
+  speedStepDownBtn.disabled = rate <= 0.101;
+  speedStepUpBtn.disabled = rate >= 15.999;
   for (const btn of speedPresets.querySelectorAll("button[data-speed]")) {
     const active = Math.abs(Number(btn.dataset.speed) - rate) < 0.005;
     btn.setAttribute("aria-pressed", String(active));
@@ -170,20 +168,6 @@ video.onratechange = () => {
   updateTimeIndicator();
 };
 
-speedControls.onchange = () => {
-  const parsed = Number.parseFloat(speedControls.value);
-  setPlaybackRate(Number.isFinite(parsed) ? parsed : video.playbackRate);
-};
-
-speedControls.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    if (e.isComposing || e.keyCode === 229) return;
-    speedControls.dispatchEvent(new Event("change"));
-    speedControls.blur();
-    speedPopup.hidePopover?.();
-  }
-});
-
 speedPresets.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-speed]");
   if (!btn) return;
@@ -191,8 +175,8 @@ speedPresets.addEventListener("click", (e) => {
   speedPopup.hidePopover?.();
 });
 
-speedDecreaseBtn.onclick = () => stepPlaybackRate(-1);
-speedIncreaseBtn.onclick = () => stepPlaybackRate(1);
+speedStepDownBtn.onclick = () => stepPlaybackRate(-1);
+speedStepUpBtn.onclick = () => stepPlaybackRate(1);
 
 updateSpeedControls();
 

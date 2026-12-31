@@ -475,6 +475,26 @@
         >
           1×
         </button>
+        <div id="speed-stepper">
+          <button
+            type="button"
+            id="speed-step-up"
+            aria-label="Speed up by 0.1×"
+            class="material-symbols-rounded"
+            title="Speed up by 0.1× (D)"
+          >
+            keyboard_arrow_up
+          </button>
+          <button
+            type="button"
+            id="speed-step-down"
+            aria-label="Slow down by 0.1×"
+            class="material-symbols-rounded"
+            title="Slow down by 0.1× (S)"
+          >
+            keyboard_arrow_down
+          </button>
+        </div>
         <div id="speed-popup" popover="auto" aria-label="Playback speed">
           <div id="speed-presets">
             <button type="button" data-speed="0.5">0.5×</button>
@@ -485,33 +505,6 @@
             <button type="button" data-speed="1.8">1.8×</button>
             <button type="button" data-speed="2">2×</button>
             <button type="button" data-speed="2.5">2.5×</button>
-          </div>
-          <div id="speed-custom">
-            <button
-              type="button"
-              id="speed-decrease"
-              aria-label="Slow down by 0.1×"
-              class="material-symbols-rounded"
-            >
-              remove
-            </button>
-            <input
-              type="number"
-              aria-label="Custom speed"
-              value="1.00"
-              min="0.1"
-              max="16"
-              step="0.1"
-              id="speed-controls"
-            />
-            <button
-              type="button"
-              id="speed-increase"
-              aria-label="Speed up by 0.1×"
-              class="material-symbols-rounded"
-            >
-              add
-            </button>
           </div>
         </div>
       </div>

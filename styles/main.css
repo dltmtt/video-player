@@ -588,7 +588,7 @@ dialog {
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 
-  #speed-btn {
+  #speed-control {
     anchor-name: --speed-trigger;
   }
 
@@ -1620,17 +1620,35 @@ dialog {
 #speed-control {
   /* Push to the right */
   margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  transition: var(--duration);
+  transition-property: background-color, box-shadow;
+
+  &:is(:hover, :focus-within, :has(:popover-open)) {
+    background-color: var(--surface3);
+    box-shadow: 0 0 1px;
+
+    #speed-btn {
+      color: var(--text1);
+    }
+
+    #speed-stepper::before {
+      opacity: 1;
+    }
+  }
 }
 
-#speed-control:has(:popover-open) #speed-btn {
+#controls #speed-control button:not(:disabled):is(:hover, :focus-visible) {
   color: var(--text1);
-  background-color: var(--surface3);
+  background-color: transparent;
+  box-shadow: none;
 }
 
 #speed-btn {
-  min-inline-size: 3.25em;
   block-size: 100%;
-  padding-inline: var(--spacing);
+  padding-inline: 0.6875rem 0.375rem;
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -1640,6 +1658,55 @@ dialog {
   /* Quiet at rest: only sharpen text color when speed differs from 1× */
   &[data-active="true"] {
     color: var(--text1);
+  }
+}
+
+#speed-stepper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.25rem 0.5rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: 1px;
+    block-size: 1rem;
+    background-color: var(--border);
+    opacity: 0;
+    transition: opacity var(--duration);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1rem;
+    block-size: 0.6875rem;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1;
+    font-variation-settings: "FILL" 0, "wght" 400;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color var(--duration), scale 0.14s ease;
+
+      &:not(:disabled):hover {
+        scale: 1.15;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: 1px;
+    }
   }
 }
 
@@ -1660,38 +1727,6 @@ dialog {
       background-color: var(--surface3);
       font-weight: bold;
     }
-  }
-}
-
-#speed-custom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem;
-  border-block-start: thin solid var(--surface3);
-  padding-block-start: 0.5rem;
-  margin-block-start: 0.5rem;
-
-  button {
-    block-size: 2rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    font-size: 1.125rem;
-  }
-}
-
-#speed-controls {
-  text-align: center;
-  inline-size: 4.5em;
-  padding-block: 0.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8375rem;
-
-  &::-webkit-inner-spin-button {
-    display: none;
   }
 }
 
@@ -2030,8 +2065,11 @@ video::cue {
     }
 
     #speed-btn {
-      min-inline-size: 2.75em;
-      padding-inline: 0.5rem;
+      padding-inline: 0.5rem 0.25rem;
+    }
+
+    #speed-stepper {
+      padding-inline: 0.1875rem 0.375rem;
     }
 
     #time-indicator-toggle {
@@ -2062,6 +2100,14 @@ video::cue {
 @media (pointer: coarse) {
   #player #video {
     touch-action: none;
+  }
+
+  #speed-stepper {
+    display: none;
+  }
+
+  #speed-control #speed-btn {
+    padding-inline: 0.6875rem;
   }
 }
 
@@ -2171,8 +2217,7 @@ video::cue {
       block-size: 2.5rem;
     }
 
-    #speed-btn {
-      min-inline-size: 2.75em;
+    #speed-control #speed-btn {
       padding-inline: 0.5rem;
     }
   }
